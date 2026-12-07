@@ -2,7 +2,7 @@
   "project": "simple-autopickup",
   "project_id": "ycs4OjaI",
   "bucket": "week",
-  "through": "2026-11-30",
+  "through": "2026-12-07",
   "weeks": [
     {
       "start": "2025-05-26",
@@ -319,6 +319,10 @@
     {
       "start": "2026-11-23",
       "downloads": 7164
+    },
+    {
+      "start": "2026-11-30",
+      "downloads": 6956
     }
   ]
 }
