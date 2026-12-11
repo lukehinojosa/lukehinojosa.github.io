@@ -50,6 +50,7 @@ body {
   font-family: var(--f-body);
   font-size: 1.0625rem;
   line-height: 1.6;
+  font-size-adjust: 0.5555; /* Merriweather x-height, so the fallback font takes the same space */
   caret-color: var(--neon);
   -webkit-font-smoothing: antialiased;
 }
@@ -58,6 +59,13 @@ img, video, canvas { max-width: 100%; display: block; }
 a { color: inherit; text-decoration-color: var(--seam-strong); text-underline-offset: 4px; }
 a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 2px solid var(--legend); outline-offset: 3px; border-radius: 3px; }
+
+.skip {
+  position: fixed; inset: 10px auto auto 10px; z-index: 50; padding: 12px 18px; border-radius: 4px;
+  background: var(--legend); color: var(--key-ink); font-weight: 700;
+}
+.skip:not(:focus) { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; white-space: nowrap; }
+h1[tabindex="-1"]:focus { outline: none; }
 
 .wrap { max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
 
@@ -153,6 +161,7 @@ button.btn { font-weight: 400; line-height: 1.2; }
   background-color: #030E14;
 }
 .hero-race { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
+.hero-motion { position: absolute; top: 10px; right: var(--gutter); }
 /* keeps the copy readable when lightning lights up the clouds behind it */
 .hero .status, .hero h1, .hero-lead { text-shadow: 0 1px 14px rgba(1, 7, 11, 0.9); }
 .hero .readout { margin-top: clamp(150px, 22vw, 300px); }
@@ -176,10 +185,11 @@ button.btn { font-weight: 400; line-height: 1.2; }
 .hero-links a:hover { color: var(--legend); }
 
 .readout {
+  list-style: none; margin-block-end: 0; padding: 0;
   margin-top: clamp(64px, 9vw, 112px);
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
 }
-.readout > div {
+.readout > li {
   display: grid; gap: 4px; align-content: start;
   padding: 12px 14px 12px;
   background: rgba(5, 12, 25, 0.86);
@@ -188,7 +198,7 @@ button.btn { font-weight: 400; line-height: 1.2; }
   cursor: default;
   transition: border-color .2s var(--ease), background-color .2s var(--ease);
 }
-.readout > div:hover { border-color: rgba(127, 216, 255, 0.45); background: rgba(5, 12, 25, 0.95); }
+.readout > li:hover { border-color: rgba(127, 216, 255, 0.45); background: rgba(5, 12, 25, 0.95); }
 .readout b {
   font-family: var(--f-data); font-weight: 500;
   font-size: clamp(1.25rem, 2.2vw, 1.625rem); line-height: 1.1;
@@ -301,7 +311,6 @@ button.btn { font-weight: 400; line-height: 1.2; }
 .play-cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; text-align: center; }
 @media (max-width: 640px) { .stage-play { aspect-ratio: 4 / 5; } }
 .stage-pong { aspect-ratio: 800 / 644; max-width: 780px; margin-inline: auto; }
-.panel[hidden] { display: none !important; }
 .screen-foot {
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; justify-content: space-between;
   padding: 14px 10px 8px; min-height: 46px;
@@ -323,7 +332,7 @@ button.btn { font-weight: 400; line-height: 1.2; }
 .seg button[aria-pressed="true"] { background: var(--legend); color: var(--key-ink); border-color: var(--legend); box-shadow: none; }
 .ctl { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-legend); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--legend-dim); }
 .ctl output { font-family: var(--f-data); font-size: 0.8125rem; letter-spacing: 0; text-transform: none; color: var(--legend); min-width: 4.5ch; font-variant-numeric: tabular-nums; }
-.ctl input[type="range"] { width: clamp(90px, 16vw, 160px); accent-color: var(--ch); }
+.ctl input[type="range"] { min-height: 24px; width: clamp(90px, 16vw, 160px); accent-color: var(--ch); }
 .ctl input[type="range"]:disabled { opacity: 0.4; }
 .sbtn {
   font-size: 0.7rem; padding: 9px 12px 8px;
@@ -426,7 +435,8 @@ details.table-view summary { cursor: pointer; font-family: var(--f-legend); font
 .tv-scroll table { border-collapse: collapse; width: 100%; font-family: var(--f-data); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
 .tv-scroll th, .tv-scroll td { padding: 7px 14px; border-bottom: 1px solid var(--seam); text-align: left; }
 .tv-scroll td:last-child, .tv-scroll th:last-child { text-align: right; }
-.tv-scroll th { position: sticky; top: 0; background: var(--chassis-2); color: var(--legend-dim); font-weight: 500; }
+.tv-scroll tbody th { font-weight: 400; }
+.tv-scroll thead th { position: sticky; top: 0; background: var(--chassis-2); color: var(--legend-dim); font-weight: 500; }
 
 /* ---------- contact ---------- */
 .contact { padding-block: clamp(72px, 10vw, 128px); border-top: 1px solid var(--seam); background: var(--chassis-2); }
@@ -435,18 +445,6 @@ details.table-view summary { cursor: pointer; font-family: var(--f-legend); font
 .contact .hero-actions { margin-top: 32px; }
 .foot { padding-block: 26px 44px; background: var(--chassis-2); border-top: 1px solid var(--seam); color: var(--legend-dim); font-size: 0.875rem; }
 .foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
-
-/* résumé status toast */
-.toast {
-  position: fixed; left: 50%; bottom: 24px; z-index: 40; transform: translateX(-50%);
-  width: min(560px, calc(100% - 32px));
-  padding: 14px 18px; border-radius: 6px;
-  background: var(--chassis-3); color: var(--legend);
-  border: 1px solid var(--seam-strong);
-  box-shadow: 0 16px 32px -16px rgba(0, 0, 0, 0.9);
-  font-size: 0.9375rem; line-height: 1.45;
-}
-.toast[hidden] { display: none; }
 
 .resume {
   width: min(1040px, 100vw - 32px); height: calc(100dvh - 32px);
@@ -517,4 +515,9 @@ details.table-view summary { cursor: pointer; font-family: var(--f-legend); font
   .resume-zoom { margin-right: 0; gap: 4px; }
   .resume-zoom output { display: none; }
   .resume-scroll { padding: 12px; }
+}
+
+/* High contrast mode drops backgrounds, which would hide the selected tab or mode */
+@media (forced-colors: active) {
+  .tab[aria-selected="true"], .seg button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
 }

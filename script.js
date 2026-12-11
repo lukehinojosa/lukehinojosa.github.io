@@ -7,19 +7,35 @@
   document.querySelectorAll("[data-tabs]").forEach((root) => {
     const tabs = [...root.querySelectorAll("[data-tab]")];
     const panels = [...root.querySelectorAll("[data-panel]")];
-    const select = (id) => {
-      tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === id)));
-      panels.forEach((p) => { p.hidden = p.dataset.panel !== id; });
+    const select = (id) =>
+    {
+      tabs.forEach((t) =>
+      {
+        const on = t.dataset.tab === id;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+      });
+      // "until-found" keeps hidden panels searchable with the browser's find in page.
+      panels.forEach((p) => { p.hidden = p.dataset.panel === id ? false : "until-found"; });
       tabListeners.forEach((fn) => fn(root, id));
     };
-    tabs.forEach((t, i) => {
+    tabs.forEach((t, i) =>
+    {
       t.addEventListener("click", () => select(t.dataset.tab));
-      t.addEventListener("keydown", (e) => {
-        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-        const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
-        n.focus(); select(n.dataset.tab);
+      t.addEventListener("keydown", (e) =>
+      {
+        const target = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: -1 }[e.key];
+        if (target === undefined)
+        {
+          return;
+        }
+        e.preventDefault();
+        const next = tabs.at(target % tabs.length);
+        next.focus();
+        select(next.dataset.tab);
       });
     });
+    panels.forEach((p) => p.addEventListener("beforematch", () => select(p.dataset.panel)));
   });
 
   /* ---------------- canvas helper ---------------- */
@@ -269,7 +285,11 @@
     }
     const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
-    rttInput.addEventListener("input", () => { rttOut.textContent = `${rttInput.value} ms`; });
+    rttInput.addEventListener("input", () =>
+    {
+      rttOut.textContent = `${rttInput.value} ms`;
+      rttInput.setAttribute("aria-valuetext", `${rttInput.value} milliseconds`);
+    });
     const setMode = (m) => {
       mode = m;
       btnSchro.setAttribute("aria-pressed", String(m === "schro"));
@@ -295,6 +315,12 @@
     const DOC_URL = "https://docs.google.com/document/d/1BwLKBQoat5y6sN8KNoNR2Y0Lccy53WdkXFKv1iRZjPY/export?format=pdf";
     const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
     const JSPDF = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+    // Published digests for the pinned versions above; a changed file is refused.
+    const INTEGRITY = {
+      [PDFJS + "pdf.min.js"]: "sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e",
+      [PDFJS + "pdf.worker.min.js"]: "sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2",
+      [JSPDF]: "sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk",
+    };
     const FILE_NAME = "Luke-Hinojosa-Resume.pdf";
     const SCALE = 2.5;
     const PHONE = /\+?1?[\s.]?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/;
@@ -304,22 +330,29 @@
       PHONE,
     ];
     const buttons = [...document.querySelectorAll("[data-resume]")];
-    const toast = document.getElementById("toast");
-    let toastTimer = 0;
 
     const loadScript = (src) => new Promise((resolve, reject) => {
       if ([...document.scripts].some((s) => s.src === src)) { resolve(); return; }
       const s = document.createElement("script");
       s.src = src; s.async = true;
+      s.integrity = INTEGRITY[src]; s.crossOrigin = "anonymous"; s.referrerPolicy = "no-referrer";
       s.onload = () => resolve();
-      s.onerror = () => reject(new Error(`Could not load ${src}`));
+      s.onerror = () =>
+      {
+        s.remove(); // Lets a retry request it again
+        reject(new Error(`Could not load ${src}`));
+      };
       document.head.appendChild(s);
     });
-    function say(message) {
-      if (!toast) return;
-      toast.textContent = message; toast.hidden = false;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { toast.hidden = true; }, 7000);
+    async function loadWorker()
+    {
+      const src = PDFJS + "pdf.worker.min.js";
+      const res = await fetch(src, { integrity: INTEGRITY[src], referrerPolicy: "no-referrer" });
+      if (!res.ok)
+      {
+        throw new Error(`Could not load ${src}`);
+      }
+      return URL.createObjectURL(await res.blob());
     }
     function removePhone(str) {
       for (const re of PHONE_WITH_SEP) { if (re.test(str)) return str.replace(re, "").trim(); }
@@ -336,8 +369,8 @@
     }
 
     async function build() {
-      await Promise.all([loadScript(PDFJS + "pdf.min.js"), loadScript(JSPDF)]);
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
+      const [worker] = await Promise.all([loadWorker(), loadScript(PDFJS + "pdf.min.js"), loadScript(JSPDF)]);
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = worker;
       const res = await fetch(DOC_URL, { cache: "no-store" });
       if (!res.ok) throw new Error(`Google Docs answered ${res.status}`);
       const source = await window.pdfjsLib.getDocument({ data: new Uint8Array(await res.arrayBuffer()), isEvalSupported: false }).promise;
@@ -438,8 +471,12 @@
       }
       catch (err)
       {
-        console.error("[résumé]", err);
-        say("The résumé couldn't be fetched right now. Email lumahi@proton.me and I'll send a copy.");
+        // The viewer explains the problem and offers a retry.
+        if (!viewer.open)
+        {
+          viewer.showModal();
+        }
+        showError(err);
       }
       finally
       {
@@ -688,10 +725,34 @@
     const vids = [...screen.querySelectorAll("video")];
     if (!vids.length) return;
     let visible = false;
-    const sync = () => vids.forEach((v) => {
+    const held = new Set(); // Clips the visitor paused; these never restart on their own
+    const autoPaused = new Set();
+    const sync = () => vids.forEach((v) =>
+    {
       const shown = !v.closest(".panel").hidden;
-      if (shown && visible && !reduceMotion) { v.play().catch(() => {}); } else { v.pause(); }
-      if (reduceMotion) v.controls = true;
+      if (shown && visible)
+      {
+        if (!reduceMotion && !held.has(v))
+        {
+          v.play().catch(() => {});
+        }
+      }
+      else if (!v.paused)
+      {
+        autoPaused.add(v);
+        v.pause();
+      }
+    });
+    vids.forEach((v) =>
+    {
+      v.addEventListener("play", () => held.delete(v));
+      v.addEventListener("pause", () =>
+      {
+        if (!autoPaused.delete(v) && !v.ended)
+        {
+          held.add(v);
+        }
+      });
     });
     tabListeners.push((root) => { if (root === screen) sync(); });
     onScreen(screen, (v) => { visible = v; sync(); });
@@ -760,7 +821,7 @@
     const fmtDate = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
     // Each point: d (week start), v (Modrinth), and once data/curseforge-weekly.json loads, cf and est (CurseForge, estimated).
     const cfText = (p) => (p.cf == null ? "n/a" : `${p.cf.toLocaleString()}${p.est ? " (est.)" : ""}`);
-    const fillTable = () => { tbody.innerHTML = data.toReversed().map((p) => `<tr><td>${fmtDate(p.d)}</td><td>${p.v.toLocaleString()}</td><td>${cfText(p)}</td></tr>`).join(""); };
+    const fillTable = () => { tbody.innerHTML = data.toReversed().map((p) => `<tr><th scope="row">${fmtDate(p.d)}</th><td>${p.v.toLocaleString()}</td><td>${cfText(p)}</td></tr>`).join(""); };
     fillTable();
 
     const NS = "http://www.w3.org/2000/svg";

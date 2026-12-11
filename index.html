@@ -8,12 +8,16 @@
 <meta property="og:title" content="Luke Hinojosa">
 <meta property="og:description" content="Making ideas real.">
 <meta property="og:image" content="https://lukarbonite.dev/media/ds_salvo.webp">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07101F">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300..900;1,300..900&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 
 <header class="site-head">
   <div class="wrap">
@@ -35,9 +39,10 @@
   <!-- ================= HERO ================= -->
   <section class="hero">
     <canvas class="hero-race" aria-hidden="true"></canvas>
+    <button class="sbtn hero-motion" type="button" hidden>Pause animation</button>
     <div class="wrap">
       <span class="status"><i></i>Game programmer from Downingtown, PA, studying at Champlain College</span>
-      <h1>Making ideas <em>real</em>.</h1>
+      <h1 id="content" tabindex="-1">Making ideas <em>real</em>.</h1>
       <p class="hero-lead">I'm Luke Hinojosa, a game programmer who mostly writes C++. I've made multiplayer netcode, an air-defense simulation, and a Minecraft mod that started as a favor for my friends.</p>
       <div class="hero-actions">
         <a class="btn btn-solid" href="#projects">See the projects</a>
@@ -48,28 +53,28 @@
         </div>
       </div>
 
-      <div class="readout" role="list">
-        <div role="listitem">
+      <ul class="readout" role="list">
+        <li>
           <b>0.44<small>ms</small></b>
           <span>per frame to update and re-index 10,000 tracks</span>
           <span class="label">Defense Simulation</span>
-        </div>
-        <div role="listitem">
+        </li>
+        <li>
           <b>484,564</b>
           <span>real Manhattan buildings rendered at 60 FPS</span>
           <span class="label">Defense Simulation</span>
-        </div>
-        <div role="listitem">
+        </li>
+        <li>
           <b>1,000<small>ms</small></b>
           <span>round-trip latency survived without a desync</span>
           <span class="label">Schrödinger's Pong</span>
-        </div>
-        <div role="listitem">
+        </li>
+        <li>
           <b data-live="total">188,076</b>
           <span>downloads across Modrinth and CurseForge</span>
           <span class="label">Simple AutoPickup</span>
-        </div>
-      </div>
+        </li>
+      </ul>
     </div>
   </section>
 
@@ -142,16 +147,16 @@
             <div class="screen-bar">
               <span>C2 TACTICAL DISPLAY</span>
               <div class="tabs" role="tablist" aria-label="Defense Simulation views">
-                <button class="tab" role="tab" aria-selected="true" data-tab="ds-play">Play</button>
-                <button class="tab" role="tab" aria-selected="false" data-tab="ds-launch">Clips</button>
-                <button class="tab" role="tab" aria-selected="false" data-tab="ds-salvo">Salvo</button>
-                <button class="tab" role="tab" aria-selected="false" data-tab="ds-manhattan">Manhattan</button>
-                <button class="tab" role="tab" aria-selected="false" data-tab="ds-lod">LOD tuner</button>
+                <button class="tab" type="button" role="tab" id="tab-ds-play" aria-selected="true" data-tab="ds-play">Play</button>
+                <button class="tab" type="button" role="tab" id="tab-ds-launch" aria-selected="false" tabindex="-1" data-tab="ds-launch">Clips</button>
+                <button class="tab" type="button" role="tab" id="tab-ds-salvo" aria-selected="false" tabindex="-1" data-tab="ds-salvo">Salvo</button>
+                <button class="tab" type="button" role="tab" id="tab-ds-manhattan" aria-selected="false" tabindex="-1" data-tab="ds-manhattan">Manhattan</button>
+                <button class="tab" type="button" role="tab" id="tab-ds-lod" aria-selected="false" tabindex="-1" data-tab="ds-lod">LOD tuner</button>
               </div>
             </div>
-            <div class="panel" data-panel="ds-play">
+            <div class="panel" role="tabpanel" aria-labelledby="tab-ds-play" data-panel="ds-play">
               <div class="stage stage-play" id="ds-play">
-                <img src="media/ds_ground_launch.jpg" alt="" width="1280" height="720">
+                <img src="media/ds_ground_launch.jpg" alt="" width="1280" height="720" loading="lazy">
                 <div class="play-cover">
                   <button type="button" class="btn btn-solid" id="ds-play-btn">Run the simulation</button>
                   <span class="hint">5 MB download &middot; needs WebGL2 &middot; works on phones</span>
@@ -159,8 +164,8 @@
               </div>
               <div class="screen-foot"><span><strong>The real engine, compiled to WebAssembly.</strong> The same C++ raid and guidance code as the native build, stepping a 100-missile raid in your browser over every building in New York City. Drag to orbit, scroll to zoom, click a missile to follow it.</span><a class="hint" href="play/defense-simulation/" target="_blank" rel="noopener">Open full page</a></div>
             </div>
-            <div class="panel" data-panel="ds-launch" hidden>
-              <div class="stage"><video id="ds-reel" src="media/ds_ground_launch.mp4" poster="media/ds_ground_launch.jpg" muted playsinline preload="none" aria-label="Slow-motion orbit at ground level as interceptors launch from the battery and pitch over toward the incoming raid, with the Manhattan skyline compressed behind them by a long lens."></video></div>
+            <div class="panel" role="tabpanel" aria-labelledby="tab-ds-launch" data-panel="ds-launch" hidden="until-found">
+              <div class="stage"><video controls loading="lazy" width="1280" height="720" id="ds-reel" src="media/ds_ground_launch.mp4" poster="media/ds_ground_launch.jpg" muted playsinline preload="none" aria-label="Slow-motion orbit at ground level as interceptors launch from the battery and pitch over toward the incoming raid, with the Manhattan skyline compressed behind them by a long lens."></video></div>
               <div class="screen-foot">
                 <div class="controls">
                   <div class="seg reel" role="group" aria-label="Clip">
@@ -177,15 +182,15 @@
                 <span id="ds-reel-cap"><strong>Battery launch, 0.3&times; speed.</strong> Interceptors climb out and pitch over toward the raid while green ProNav lines track every hostile, shot on a long lens that stacks the skyline behind them.</span>
               </div>
             </div>
-            <div class="panel" data-panel="ds-salvo" hidden>
+            <div class="panel" role="tabpanel" aria-labelledby="tab-ds-salvo" tabindex="0" data-panel="ds-salvo" hidden="until-found">
               <div class="stage"><img src="media/ds_salvo.webp" alt="C2 visualizer during a 100-threat raid: green ProNav line-of-sight lines connect interceptors to hostile missiles above the Manhattan skyline, with a HUD showing 97 active hostiles and 60 FPS." width="1280" height="720" loading="lazy"></div>
               <div class="screen-foot"><span><strong>100-threat raid, 14 s in.</strong> Green lines are ProNav line-of-sight from each interceptor to its assigned hostile. HUD reads live telemetry rate and throughput.</span></div>
             </div>
-            <div class="panel" data-panel="ds-manhattan" hidden>
+            <div class="panel" role="tabpanel" aria-labelledby="tab-ds-manhattan" tabindex="0" data-panel="ds-manhattan" hidden="until-found">
               <div class="stage"><img src="media/ds_manhattan.webp" alt="Close view of Midtown Manhattan extruded from OpenStreetMap building footprints at real heights, with the East River in blue and the UN Secretariat marked." width="1280" height="720" loading="lazy"></div>
               <div class="screen-foot"><span><strong>The defended asset: the UN Secretariat.</strong> Buildings extruded from OpenStreetMap footprints at their real heights, drawn with instanced meshes in one call per building class.</span></div>
             </div>
-            <div class="panel" data-panel="ds-lod" hidden>
+            <div class="panel" role="tabpanel" aria-labelledby="tab-ds-lod" tabindex="0" data-panel="ds-lod" hidden="until-found">
               <div class="stage"><img src="media/ds_lodtuner.webp" alt="Wide view of New York City in the visualizer with an in-app LOD tuner panel showing distance and grid-size sliders for seven detail tiers." width="1280" height="720" loading="lazy"></div>
               <div class="screen-foot"><span><strong>In-app LOD tuner.</strong> A debug panel I built to tune seven level-of-detail tiers live while holding 60 FPS across the whole metro.</span></div>
             </div>
@@ -260,14 +265,14 @@
               <span>LIVE DEMO · YOU ARE THE GUEST (RIGHT PADDLE)</span>
               <span id="pong-status">IN SYNC</span>
             </div>
-            <div class="stage stage-pong"><canvas id="pong-canvas" width="1280" height="720" aria-label="Pong demo showing the Schrödinger ball splitting into yellow ghost timelines while awaiting the host's collision message."></canvas></div>
+            <div class="stage stage-pong"><canvas id="pong-canvas" role="img" width="1280" height="720" aria-label="Pong demo showing the Schrödinger ball splitting into yellow ghost timelines while awaiting the host's collision message."></canvas></div>
             <div class="screen-foot">
               <div class="controls">
                 <div class="seg" role="group" aria-label="Prediction mode">
                   <button type="button" id="pong-mode-schro" aria-pressed="true">Schrödinger prediction</button>
                   <button type="button" id="pong-mode-naive" aria-pressed="false">Wait for host</button>
                 </div>
-                <label class="ctl" for="pong-rtt">RTT <input id="pong-rtt" type="range" min="0" max="1000" step="50" value="500"><output id="pong-rtt-out" for="pong-rtt">500 ms</output></label>
+                <label class="ctl" for="pong-rtt">RTT <input id="pong-rtt" type="range" min="0" max="1000" step="50" value="500" aria-valuetext="500 milliseconds"><output id="pong-rtt-out" for="pong-rtt">500 ms</output></label>
                 <button type="button" class="sbtn" id="pong-pause">Pause</button>
               </div>
               <span class="hint" id="pong-log">AuthCollision log will appear here</span>
@@ -346,21 +351,21 @@
             <div class="screen-bar">
               <span>IN GAME</span>
               <div class="tabs" role="tablist" aria-label="AutoPickup clips">
-                <button class="tab" role="tab" aria-selected="true" data-tab="ap-multi">Vein mining</button>
-                <button class="tab" role="tab" aria-selected="false" data-tab="ap-one">Single block</button>
-                <button class="tab" role="tab" aria-selected="false" data-tab="ap-menu">Config menu</button>
+                <button class="tab" type="button" role="tab" id="tab-ap-multi" aria-selected="true" data-tab="ap-multi">Vein mining</button>
+                <button class="tab" type="button" role="tab" id="tab-ap-one" aria-selected="false" tabindex="-1" data-tab="ap-one">Single block</button>
+                <button class="tab" type="button" role="tab" id="tab-ap-menu" aria-selected="false" tabindex="-1" data-tab="ap-menu">Config menu</button>
               </div>
             </div>
-            <div class="panel" data-panel="ap-multi">
-              <div class="stage"><video src="media/ap_multi_block.mp4" poster="media/ap_multi_block.jpg" muted loop playsinline preload="metadata" aria-label="Mining a diamond ore vein; every drop goes directly into the hotbar."></video></div>
+            <div class="panel" role="tabpanel" aria-labelledby="tab-ap-multi" data-panel="ap-multi">
+              <div class="stage"><video controls loading="lazy" width="1280" height="720" src="media/ap_multi_block.mp4" poster="media/ap_multi_block.jpg" muted loop playsinline preload="metadata" aria-label="Mining a diamond ore vein; every drop goes directly into the hotbar."></video></div>
               <div class="screen-foot"><span><strong>Chain mining.</strong> Every block in the vein is attributed back to the player who started it, with XP.</span></div>
             </div>
-            <div class="panel" data-panel="ap-one" hidden>
-              <div class="stage"><video src="media/ap_one_block.mp4" poster="media/ap_one_block.jpg" muted loop playsinline preload="none" aria-label="Breaking a single block; the item appears in the inventory with no dropped entity."></video></div>
+            <div class="panel" role="tabpanel" aria-labelledby="tab-ap-one" data-panel="ap-one" hidden="until-found">
+              <div class="stage"><video controls loading="lazy" width="1280" height="720" src="media/ap_one_block.mp4" poster="media/ap_one_block.jpg" muted loop playsinline preload="none" aria-label="Breaking a single block; the item appears in the inventory with no dropped entity."></video></div>
               <div class="screen-foot"><span><strong>No item entities spawn.</strong> Drops skip the world entirely, which also lightens server load.</span></div>
             </div>
-            <div class="panel" data-panel="ap-menu" hidden>
-              <div class="stage"><video src="media/ap_yacl_menu.mp4" poster="media/ap_yacl_menu.jpg" muted loop playsinline preload="none" aria-label="The in-game configuration menu with per-feature toggles."></video></div>
+            <div class="panel" role="tabpanel" aria-labelledby="tab-ap-menu" data-panel="ap-menu" hidden="until-found">
+              <div class="stage"><video controls loading="lazy" width="1280" height="720" src="media/ap_yacl_menu.mp4" poster="media/ap_yacl_menu.jpg" muted loop playsinline preload="none" aria-label="The in-game configuration menu with per-feature toggles."></video></div>
               <div class="screen-foot"><span><strong>Per-player settings.</strong> Options the server doesn't allow are greyed out automatically.</span></div>
             </div>
           </div>
@@ -388,7 +393,7 @@
             <div class="chart-wrap"><div id="dl-chart"></div><div class="chart-tip" id="dl-tip" hidden></div></div>
             <details class="table-view">
               <summary>View as table</summary>
-              <div class="tv-scroll"><table id="dl-table"><thead><tr><th>Week of</th><th>Modrinth</th><th>CurseForge</th></tr></thead><tbody></tbody></table></div>
+              <div class="tv-scroll" role="region" aria-label="Weekly downloads table" tabindex="0"><table id="dl-table"><thead><tr><th scope="col">Week of</th><th scope="col">Modrinth</th><th scope="col">CurseForge</th></tr></thead><tbody></tbody></table></div>
             </details>
             <figcaption id="dl-caption">Weekly downloads from Modrinth analytics and CurseForge's author stats, full weeks through Sep 27, 2026. CurseForge weeks before Mar 20, 2026 are estimated.</figcaption>
           </figure>
@@ -444,7 +449,12 @@
   </div>
 </dialog>
 
-<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script type="importmap">
+{
+  "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" },
+  "integrity": { "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js": "sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28" }
+}
+</script>
 <script src="script.js"></script>
 <script type="module" src="hero-race.js"></script>
 </body>

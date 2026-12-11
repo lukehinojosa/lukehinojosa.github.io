@@ -3,7 +3,7 @@
    Riders move node to node and turn at random. Hitting another rider's
    beam destroys you; meeting head on destroys both. The dead respawn.
    ================================================================ */
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js";
+import * as THREE from "three";
 
 const hero = document.querySelector(".hero");
 const canvas = hero && hero.querySelector(".hero-race");
@@ -671,14 +671,17 @@ function start() {
     tickClouds(0);
   }
 
-  let raf = 0, last = 0, visible = false;
+  let raf = 0, last = 0, visible = false, paused = false;
   function frame(now) {
     raf = 0;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     step(dt);
     draw(dt);
-    if (visible) raf = requestAnimationFrame(frame);
+    if (visible && !paused)
+    {
+      raf = requestAnimationFrame(frame);
+    }
   }
   function still() {
     layout();
@@ -688,7 +691,7 @@ function start() {
   }
   function kick() {
     if (reduceMotion) { still(); return; }
-    if (!raf && visible) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (!raf && visible && !paused) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
 
   layout();
@@ -696,5 +699,16 @@ function start() {
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((es) => es.forEach((e) => { visible = e.isIntersecting; kick(); }), { threshold: 0.02 }).observe(hero);
   } else { visible = true; kick(); }
+  const toggle = hero.querySelector(".hero-motion");
+  if (!reduceMotion)
+  {
+    toggle.hidden = false;
+    toggle.addEventListener("click", () =>
+    {
+      paused = !paused;
+      toggle.textContent = paused ? "Play animation" : "Pause animation";
+      kick();
+    });
+  }
   hero.classList.add("has-race");
 }
