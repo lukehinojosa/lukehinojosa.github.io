@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Luke Hinojosa</title>
-<meta name="description" content="Luke Hinojosa: game programmer at Champlain College. Multiplayer netcode, an air-defense simulation, and a Minecraft mod with 80,000+ downloads.">
+<meta name="description" content="Luke Hinojosa: game programmer at Champlain College. Multiplayer netcode, an air-defense simulation, and a Minecraft mod with 188,000+ downloads.">
 <meta property="og:title" content="Luke Hinojosa">
 <meta property="og:description" content="Making ideas real.">
-<meta property="og:image" content="media/ds_salvo.webp">
+<meta property="og:image" content="https://lukarbonite.dev/media/ds_salvo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300..900;1,300..900&display=swap">
@@ -65,7 +65,7 @@
           <span class="label">Schrödinger's Pong</span>
         </div>
         <div role="listitem">
-          <b data-live="total">83,561</b>
+          <b data-live="total">188,076</b>
           <span>downloads across Modrinth and CurseForge</span>
           <span class="label">Simple AutoPickup</span>
         </div>
@@ -112,7 +112,7 @@
       <ul class="index">
         <li><a href="#defense"><strong>Defense Simulation</strong><span>Air-defense engine, ProNav guidance, and a 3D command-and-control display</span><em>C++17 · Raylib · Boost</em></a></li>
         <li><a href="#pong"><strong>Schrödinger's Pong</strong><span>Cross-platform multiplayer that hides a full second of latency</span><em>C++20 · WASM · WebSockets</em></a></li>
-        <li><a href="#autopickup"><strong>Simple AutoPickup</strong><span>A live open-source mod with <span data-live="total-floor">83,000</span>+ downloads across <span data-live="versions">13</span> game versions</span><em>Java · Mixin · Gradle</em></a></li>
+        <li><a href="#autopickup"><strong>Simple AutoPickup</strong><span>A live open-source mod with <span data-live="total-floor">188,000</span>+ downloads across <span data-live="versions">13</span> game versions</span><em>Java · Mixin · Gradle</em></a></li>
       </ul>
     </div>
 
@@ -374,12 +374,12 @@
               <li><b>Maintained in public.</b><span>Bug reports from players drive the roadmap. All 25 GitHub issues are closed, and a public API lets other mods route rewards through AutoPickup.</span></li>
             </ul>
             <dl class="metrics">
-              <div><dt>Downloads, Modrinth</dt><dd data-live="modrinth">65,035</dd></div>
-              <div><dt>Downloads, CurseForge</dt><dd data-live="curseforge">18,526</dd></div>
+              <div><dt>Downloads, Modrinth</dt><dd data-live="modrinth">159,327</dd></div>
+              <div><dt>Downloads, CurseForge</dt><dd data-live="curseforge">28,749</dd></div>
               <div><dt>Minecraft versions supported</dt><dd data-live="versions">13</dd></div>
               <div><dt>Mod loaders</dt><dd data-live="loaders">3</dd></div>
               <div><dt>GitHub issues closed</dt><dd>25 / 25</dd></div>
-              <div><dt>Latest full week, Modrinth</dt><dd data-live="latest-week">8,252</dd></div>
+              <div><dt>Latest full week, Modrinth</dt><dd data-live="latest-week">6,956</dd></div>
             </dl>
           </div>
 
@@ -420,6 +420,29 @@
     <span>Map data © OpenStreetMap contributors, ODbL.</span>
   </div>
 </footer>
+
+<dialog class="resume" id="resume-viewer" closedby="any" aria-labelledby="resume-title">
+  <div class="resume-bar">
+    <h1 id="resume-title">Résumé</h1>
+    <div class="resume-tools">
+      <div class="resume-zoom" role="group" aria-label="Zoom">
+        <button class="sbtn" type="button" data-zoom="out" aria-label="Zoom out" disabled>&minus;</button>
+        <output id="resume-zoom-level" aria-label="Zoom level">100%</output>
+        <button class="sbtn" type="button" data-zoom="in" aria-label="Zoom in" disabled>+</button>
+      </div>
+      <button class="sbtn" type="button" id="resume-save" disabled>Download</button>
+      <form method="dialog"><button class="sbtn">Close</button></form>
+    </div>
+  </div>
+  <div class="resume-scroll" id="resume-scroll" role="region" aria-label="Résumé pages" tabindex="0" autofocus>
+    <p class="resume-status" id="resume-status" role="status"></p>
+    <div class="resume-error" id="resume-error" hidden>
+      <p>The résumé couldn't be loaded right now. You can try again, or email <a href="mailto:lumahi@proton.me">lumahi@proton.me</a> and I'll send a copy.</p>
+      <button class="sbtn" type="button" id="resume-retry">Try again</button>
+    </div>
+    <div class="resume-pages" id="resume-pages"></div>
+  </div>
+</dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="script.js"></script>

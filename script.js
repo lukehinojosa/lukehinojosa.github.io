@@ -305,7 +305,7 @@
     ];
     const buttons = [...document.querySelectorAll("[data-resume]")];
     const toast = document.getElementById("toast");
-    let busy = false, toastTimer = 0;
+    let toastTimer = 0;
 
     const loadScript = (src) => new Promise((resolve, reject) => {
       if ([...document.scripts].some((s) => s.src === src)) { resolve(); return; }
@@ -340,7 +340,7 @@
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
       const res = await fetch(DOC_URL, { cache: "no-store" });
       if (!res.ok) throw new Error(`Google Docs answered ${res.status}`);
-      const source = await window.pdfjsLib.getDocument({ data: new Uint8Array(await res.arrayBuffer()) }).promise;
+      const source = await window.pdfjsLib.getDocument({ data: new Uint8Array(await res.arrayBuffer()), isEvalSupported: false }).promise;
       const { jsPDF } = window.jspdf;
       let out = null;
 
@@ -411,39 +411,235 @@
       return out;
     }
 
-    async function run(button) {
-      if (busy) return;
-      busy = true;
-      const mode = button.dataset.resume;
-      const win = mode === "view" ? window.open("", "_blank") : null;
-      if (win) {
-        win.document.title = "Luke Hinojosa Résumé";
-        win.document.body.style.cssText = "margin:0;min-height:100vh;display:grid;place-items:center;background:#0A1324;color:#B9C6D9;font:16px system-ui,sans-serif";
-        win.document.body.textContent = "Building a fresh copy of the résumé…";
+    // One build per visit, shared by the viewer and both download buttons.
+    let pending = null;
+    function getResume()
+    {
+      if (!pending)
+      {
+        pending = build();
+        pending.catch(() => { pending = null; });
+      }
+      return pending;
+    }
+
+    async function download(button)
+    {
+      if (button.getAttribute("aria-busy") === "true")
+      {
+        return;
       }
       const label = button.textContent;
-      buttons.forEach((b) => { b.disabled = true; b.setAttribute("aria-busy", "true"); });
+      button.setAttribute("aria-busy", "true");
       button.textContent = "Building PDF";
-      try {
-        const doc = await build();
-        if (win) {
-          const url = URL.createObjectURL(doc.output("blob"));
-          win.location.href = url;
-          setTimeout(() => URL.revokeObjectURL(url), 120000);
-        } else {
-          doc.save(FILE_NAME);
-        }
-      } catch (err) {
-        if (win) win.close();
+      try
+      {
+        (await getResume()).save(FILE_NAME);
+      }
+      catch (err)
+      {
         console.error("[résumé]", err);
         say("The résumé couldn't be fetched right now. Email lumahi@proton.me and I'll send a copy.");
-      } finally {
+      }
+      finally
+      {
         button.textContent = label;
-        buttons.forEach((b) => { b.disabled = false; b.removeAttribute("aria-busy"); });
-        busy = false;
+        button.removeAttribute("aria-busy");
       }
     }
-    buttons.forEach((b) => b.addEventListener("click", () => run(b)));
+
+    const viewer = document.getElementById("resume-viewer");
+    const scroller = document.getElementById("resume-scroll");
+    const pagesEl = document.getElementById("resume-pages");
+    const statusLine = document.getElementById("resume-status");
+    const errorBox = document.getElementById("resume-error");
+    const saveButton = document.getElementById("resume-save");
+    const zoomLevel = document.getElementById("resume-zoom-level");
+    const zoomOut = viewer.querySelector('[data-zoom="out"]');
+    const zoomIn = viewer.querySelector('[data-zoom="in"]');
+    const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
+    const FIT = ZOOMS.indexOf(1);
+    const MAX_PAGE_WIDTH = 900;
+    const MAX_CANVAS_PIXELS = 16e6; // Mobile Safari blanks canvases larger than this
+    let pdf = null, loading = false, zoom = FIT, drawId = 0, drawnWidth = 0;
+
+    function syncControls()
+    {
+      zoomLevel.textContent = `${ZOOMS[zoom] * 100}%`;
+      zoomOut.disabled = !pdf || zoom === 0;
+      zoomIn.disabled = !pdf || zoom === ZOOMS.length - 1;
+      saveButton.disabled = !pdf;
+    }
+
+    async function drawPage(number, fitWidth)
+    {
+      const page = await pdf.getPage(number);
+      const scale = (fitWidth / page.getViewport({ scale: 1 }).width) * ZOOMS[zoom];
+      const vp = page.getViewport({ scale });
+      const density = Math.min(window.devicePixelRatio || 1, Math.sqrt(MAX_CANVAS_PIXELS / (vp.width * vp.height)));
+
+      const sheet = document.createElement("div");
+      sheet.className = "resume-page";
+      sheet.style.width = `${vp.width}px`;
+      sheet.style.height = `${vp.height}px`;
+      sheet.style.setProperty("--scale-factor", scale);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.floor(vp.width * density);
+      canvas.height = Math.floor(vp.height * density);
+      canvas.setAttribute("aria-hidden", "true");
+      const textLayer = document.createElement("div");
+      textLayer.className = "resume-text";
+      sheet.append(canvas, textLayer);
+
+      await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp, transform: [density, 0, 0, density, 0, 0] }).promise;
+      await window.pdfjsLib.renderTextLayer({ textContentSource: await page.getTextContent(), container: textLayer, viewport: vp }).promise;
+
+      for (const note of await page.getAnnotations())
+      {
+        if (note.subtype !== "Link" || !note.url)
+        {
+          continue;
+        }
+        const [x1, y1, x2, y2] = vp.convertToViewportRectangle(note.rect);
+        const link = document.createElement("a");
+        link.href = note.url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.setAttribute("aria-label", note.url.replace(/^(https?:\/\/|mailto:)/, ""));
+        link.style.left = `${Math.min(x1, x2)}px`;
+        link.style.top = `${Math.min(y1, y2)}px`;
+        link.style.width = `${Math.abs(x2 - x1)}px`;
+        link.style.height = `${Math.abs(y2 - y1)}px`;
+        sheet.append(link);
+      }
+      return sheet;
+    }
+
+    async function draw()
+    {
+      const id = ++drawId;
+      const pad = getComputedStyle(scroller);
+      drawnWidth = scroller.clientWidth;
+      const fitWidth = Math.min(MAX_PAGE_WIDTH, drawnWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight));
+      const sheets = [];
+      for (let n = 1; n <= pdf.numPages; n++)
+      {
+        sheets.push(await drawPage(n, fitWidth));
+        if (id !== drawId)
+        {
+          return; // A newer zoom or resize took over
+        }
+      }
+      // Swap everything at once, keeping the reader at the same spot.
+      const midX = (scroller.scrollLeft + scroller.clientWidth / 2) / scroller.scrollWidth;
+      const top = scroller.scrollTop / scroller.scrollHeight;
+      pagesEl.replaceChildren(...sheets);
+      scroller.scrollLeft = midX * scroller.scrollWidth - scroller.clientWidth / 2;
+      scroller.scrollTop = top * scroller.scrollHeight;
+    }
+
+    function showError(err)
+    {
+      console.error("[résumé]", err);
+      statusLine.textContent = "";
+      errorBox.hidden = false;
+    }
+
+    async function openViewer()
+    {
+      if (!viewer.open)
+      {
+        viewer.showModal();
+      }
+      if (pdf || loading)
+      {
+        return;
+      }
+      loading = true;
+      errorBox.hidden = true;
+      statusLine.textContent = "Loading the latest résumé…";
+      try
+      {
+        const built = await getResume();
+        pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(built.output("arraybuffer")), isEvalSupported: false }).promise;
+        if (viewer.open)
+        {
+          await draw();
+        }
+        statusLine.textContent = "";
+      }
+      catch (err)
+      {
+        pdf = null;
+        showError(err);
+      }
+      finally
+      {
+        loading = false;
+        syncControls();
+      }
+    }
+
+    function setZoom(next)
+    {
+      zoom = Math.max(0, Math.min(ZOOMS.length - 1, next));
+      syncControls();
+      draw().catch(showError);
+    }
+
+    zoomOut.addEventListener("click", () => setZoom(zoom - 1));
+    zoomIn.addEventListener("click", () => setZoom(zoom + 1));
+    saveButton.addEventListener("click", () => download(saveButton));
+    document.getElementById("resume-retry").addEventListener("click", () =>
+    {
+      scroller.focus();
+      openViewer();
+    });
+
+    let refit = 0;
+    new ResizeObserver(() =>
+    {
+      clearTimeout(refit);
+      refit = setTimeout(() =>
+      {
+        if (pdf && viewer.open && scroller.clientWidth !== drawnWidth)
+        {
+          draw().catch(showError);
+        }
+      }, 120);
+    }).observe(scroller);
+
+    // Safari has no closedby yet, so close on a press and release outside the dialog.
+    if (!("closedBy" in HTMLDialogElement.prototype))
+    {
+      const outside = (e) =>
+      {
+        const r = viewer.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      viewer.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+      viewer.addEventListener("pointerup", (e) =>
+      {
+        if (pressedOutside && outside(e))
+        {
+          viewer.close();
+        }
+      });
+    }
+
+    buttons.forEach((b) => b.addEventListener("click", () =>
+    {
+      if (b.dataset.resume === "view")
+      {
+        openViewer();
+      }
+      else
+      {
+        download(b);
+      }
+    }));
   })();
 
   /* ---------------- Defense Simulation: in-browser build ---------------- */
@@ -564,7 +760,7 @@
     const fmtDate = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
     // Each point: d (week start), v (Modrinth), and once data/curseforge-weekly.json loads, cf and est (CurseForge, estimated).
     const cfText = (p) => (p.cf == null ? "n/a" : `${p.cf.toLocaleString()}${p.est ? " (est.)" : ""}`);
-    const fillTable = () => { tbody.innerHTML = data.slice().reverse().map((p) => `<tr><td>${fmtDate(p.d)}</td><td>${p.v.toLocaleString()}</td><td>${cfText(p)}</td></tr>`).join(""); };
+    const fillTable = () => { tbody.innerHTML = data.toReversed().map((p) => `<tr><td>${fmtDate(p.d)}</td><td>${p.v.toLocaleString()}</td><td>${cfText(p)}</td></tr>`).join(""); };
     fillTable();
 
     const NS = "http://www.w3.org/2000/svg";
@@ -584,7 +780,7 @@
       const yMax = Math.ceil((peakValue * 1.1) / step) * step;
       const X = (d) => m.l + ((d.getTime() - t0) / (t1 - t0)) * iw;
       const Y = (v) => m.t + ih - (v / yMax) * ih;
-      host.innerHTML = "";
+      host.replaceChildren();
       const label = `Line chart of weekly downloads from ${fmtDate(data[0].d)} to ${fmtDate(data[data.length - 1].d)}. Modrinth peaks at ${peak.v.toLocaleString()} a week` +
         (cfPeak ? `; CurseForge, overlaid, peaks at ${cfPeak.cf.toLocaleString()}.` : ".");
       const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": label }, host);
@@ -608,13 +804,15 @@
       });
 
       // Both series drawn from zero; CurseForge is overlaid (dotted), not stacked.
-      const path = (key) => data.map((p, i) => `${i ? "L" : "M"}${X(p.d).toFixed(1)},${Y(p[key] ?? 0).toFixed(1)}`).join("");
-      const base = `L${X(data[data.length - 1].d)},${Y(0)}L${X(data[0].d)},${Y(0)}Z`;
+      // Weeks with no data are left out, so a line ends where its numbers do instead of dropping to zero.
+      const known = (key) => data.filter((p) => p[key] != null);
+      const path = (key) => known(key).map((p, i) => `${i ? "L" : "M"}${X(p.d).toFixed(1)},${Y(p[key]).toFixed(1)}`).join("");
+      const base = (key) => `L${X(known(key).at(-1).d)},${Y(0)}L${X(known(key)[0].d)},${Y(0)}Z`;
       const line = path("v");
-      el("path", { d: line + base, fill: accent, "fill-opacity": 0.12, stroke: "none" }, svg);
+      el("path", { d: line + base("v"), fill: accent, "fill-opacity": 0.12, stroke: "none" }, svg);
       if (hasCf) {
         const cfLine = path("cf");
-        el("path", { d: cfLine + base, fill: amber, "fill-opacity": 0.1, stroke: "none" }, svg);
+        el("path", { d: cfLine + base("cf"), fill: amber, "fill-opacity": 0.1, stroke: "none" }, svg);
         el("path", { d: line, fill: "none", stroke: accent, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
         el("path", { d: cfLine, fill: "none", stroke: amber, "stroke-width": 2, "stroke-dasharray": "1.5 4", "stroke-linecap": "round" }, svg);
       } else {
@@ -636,7 +834,7 @@
         const cx = X(cfPeak.d), cy = Y(cfPeak.cf), right = cx + 90 < W;
         el("circle", { cx, cy, r: 3.5, fill: amber, stroke: css("--crt"), "stroke-width": 2 }, svg);
         // On narrow screens the label lands on both lines; the dot and tooltip are enough there.
-        const cl = small ? null : el("text", { x: right ? cx + 8 : cx - 8, y: cy + 18, "text-anchor": right ? "start" : "end", fill: ink, "font-size": 12, "font-family": "Merriweather, Georgia, serif", "font-weight": 500 }, svg);
+        const cl = small ? null : el("text", { x: right ? cx + 8 : cx - 8, y: cy - 10, "text-anchor": right ? "start" : "end", fill: ink, "font-size": 12, "font-family": "Merriweather, Georgia, serif", "font-weight": 500 }, svg);
         if (cl) cl.textContent = cfPeak.cf.toLocaleString();
       }
       const early = data.find((p) => p.d.getFullYear() === 2025 && p.d.getMonth() === 11 && p.d.getDate() > 20);

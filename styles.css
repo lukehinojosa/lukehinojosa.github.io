@@ -447,3 +447,74 @@ details.table-view summary { cursor: pointer; font-family: var(--f-legend); font
   font-size: 0.9375rem; line-height: 1.45;
 }
 .toast[hidden] { display: none; }
+
+.resume {
+  width: min(1040px, 100vw - 32px); height: calc(100dvh - 32px);
+  max-width: none; max-height: none; padding: 0; overflow: hidden;
+  color: var(--legend); background: var(--bezel);
+  border: 1px solid var(--seam-strong); border-radius: 12px;
+  box-shadow: 0 32px 64px -24px rgba(0, 0, 0, 0.9);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: .24s;
+  transition-timing-function: var(--ease);
+  transition-behavior: allow-discrete;
+}
+.resume[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); opacity: 1; }
+.resume:modal { overscroll-behavior: contain; }
+.resume::backdrop {
+  overflow: hidden; overscroll-behavior: contain;
+  background: rgba(3, 8, 16, 0.78); opacity: 0;
+  transition-property: opacity, display, overlay;
+  transition-duration: .24s;
+  transition-behavior: allow-discrete;
+}
+.resume[open]::backdrop { opacity: 1; }
+@starting-style {
+  .resume[open], .resume[open]::backdrop { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .resume { transform: translateY(14px); }
+  .resume[open] { transform: none; }
+  @starting-style { .resume[open] { transform: translateY(14px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .resume, .resume::backdrop { transition-duration: .1s; }
+}
+.resume-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px 16px;
+  padding: 12px 14px 12px 20px; border-bottom: 1px solid var(--seam);
+}
+.resume-bar h1 { font-size: 1.125rem; font-weight: 700; letter-spacing: 0.01em; }
+.resume-tools, .resume-zoom { display: flex; align-items: center; gap: 8px; }
+.resume-zoom { margin-right: 8px; }
+.resume-zoom .sbtn { min-width: 34px; padding-inline: 0; }
+.resume-zoom output { min-width: 5ch; text-align: center; font-size: 0.8125rem; color: var(--legend-2); font-variant-numeric: tabular-nums; }
+.resume .sbtn:disabled { opacity: 0.45; cursor: default; pointer-events: none; }
+.resume-scroll {
+  overflow: auto; overscroll-behavior: contain; padding: 24px;
+  background: var(--crt); scrollbar-color: var(--seam-strong) var(--crt); scrollbar-gutter: stable;
+}
+.resume-scroll:focus-visible { outline-offset: -2px; }
+.resume-status:empty { display: none; }
+.resume-status, .resume-error { margin: 18vh auto 0; max-width: 46ch; text-align: center; color: var(--legend-2); }
+.resume-error p { margin: 0 0 18px; }
+.resume-pages { display: grid; gap: 20px; width: max-content; min-width: 100%; justify-items: center; }
+.resume-page { position: relative; background: #FFFFFF; box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.9); }
+.resume-page canvas { width: 100%; height: 100%; }
+.resume-page > a { position: absolute; border-radius: 2px; }
+.resume-page > a:hover { background: rgba(30, 110, 200, 0.14); }
+.resume-page > a:focus-visible { outline-color: #0B4FA8; outline-offset: 1px; }
+/* transparent, selectable text placed over the page image by pdf.js */
+.resume-text { position: absolute; inset: 0; overflow: clip; line-height: 1; text-align: initial; forced-color-adjust: none; }
+.resume-text :is(span, br) { position: absolute; color: transparent; white-space: pre; cursor: text; transform-origin: 0 0; }
+.resume-text ::selection { background: rgba(30, 110, 200, 0.3); color: transparent; }
+@media (max-width: 640px) {
+  .resume { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
+  .resume-bar { padding: 10px 12px; }
+  .resume-bar h1 { font-size: 1rem; }
+  .resume-tools { gap: 6px; }
+  .resume-zoom { margin-right: 0; gap: 4px; }
+  .resume-zoom output { display: none; }
+  .resume-scroll { padding: 12px; }
+}
