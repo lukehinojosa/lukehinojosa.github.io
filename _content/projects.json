@@ -1,0 +1,148 @@
+[
+  {
+    "slug": "tenth-scale",
+    "title": "Tenth Scale",
+    "featured": true,
+    "kicker": "Rocket building and spaceflight simulator",
+    "description": "A rocket building and spaceflight simulator in a 1:10 scale Solar System, with staging, aerodynamics, orbits and a map view. Playable in the browser.",
+    "card": "Build a rocket from parts, fly it off the pad, and put it in orbit. It flies as one rigid body whose mass, balance and inertia change as fuel burns and stages drop.",
+    "tags": "C++20 · Raylib · GLSL",
+    "stats": [
+      ["2.4 km/s", "to orbit, at 1:10 scale"],
+      ["50 Hz", "fixed physics step"],
+      ["100,000×", "top time warp"]
+    ],
+    "image": { "src": "/media/ts_launch.jpg", "width": 1280, "height": 720, "alt": "A white and black rocket climbing over a coastline toward the edge of space, with flight instruments along the bottom." },
+    "video": "/media/ts_card.mp4",
+    "actions": [["Play in your browser", "https://lukarbonite.dev/TenthScale/"]],
+    "rail": [
+      ["Role", "Design, rocket and flight, rendering"],
+      ["Team", "Two people, with Calvin Williams"],
+      ["Timeline", "November to December 2026, Game Physics"],
+      ["Stack", "C++20, Raylib, GLSL, Cyclone physics, Dear ImGui, Emscripten"],
+      ["Runs on", "Windows, Linux, and the browser (WebAssembly)"]
+    ],
+    "links": [
+      ["Play full page", "https://lukarbonite.dev/TenthScale/"],
+      ["Source on GitHub", "https://github.com/lukehinojosa/TenthScale"]
+    ]
+  },
+  {
+    "slug": "tensorfold-swarm",
+    "title": "TensorFold-Swarm",
+    "featured": true,
+    "kicker": "Distributed AI inference engine",
+    "description": "An engine that runs AI models too big for one computer by splitting them across several, over TCP or RDMA, with a browser dashboard and a Windows installer.",
+    "card": "Runs AI models too big for one computer by splitting them across several. A 170 GB model answers questions on two 128 GB machines, over a link whose packets land in 4.4 µs.",
+    "tags": "Zig · CUDA · RDMA",
+    "stats": [
+      ["170 GB", "model on two 128 GB machines"],
+      ["4.4 µs", "packet latency between them"],
+      ["17.4 h", "of serving without an error"]
+    ],
+    "image": { "src": "/media/tf_experts.webp", "fit": "contain", "width": 1050, "height": 530, "alt": "Three grids, one per machine, with the experts that a single word used lit up in blue, orange and purple." },
+    "actions": [["Watch a recorded run", "https://aiforgames2026.github.io/DistributedMoEEngine/"]],
+    "rail": [
+      ["Role", "Solo, with an AI pair programmer"],
+      ["Timeline", "October 2026 to present, AI for Games"],
+      ["Stack", "Zig, C, CUDA, RDMA (libibverbs), io_uring, JavaScript, WebGL"],
+      ["Runs on", "Windows and Linux PCs, NVIDIA DGX Spark"],
+      ["License", "GPL-3.0"]
+    ],
+    "links": [
+      ["Watch recorded runs", "https://aiforgames2026.github.io/DistributedMoEEngine/"],
+      ["Read the whitepaper", "https://github.com/AIForGames2026/DistributedMoEEngine/blob/main/docs/WHITEPAPER.pdf"],
+      ["Download", "https://github.com/AIForGames2026/DistributedMoEEngine/releases/latest"],
+      ["Source on GitHub", "https://github.com/AIForGames2026/DistributedMoEEngine"]
+    ]
+  },
+  {
+    "slug": "defense-simulation",
+    "title": "Defense Simulation",
+    "featured": true,
+    "anchor": "defense",
+    "kicker": "Real-Time Air Defense & Telemetry Suite",
+    "description": "A multithreaded C++ engine that tracks hostile missiles, guides interceptors with Proportional Navigation, and streams it all to a 3D display over a 1:1 New York City.",
+    "card": "Tracks a 100-missile raid, assigns interceptors, and guides them in with Proportional Navigation, streaming every frame to a separate 3D display over a 1:1 New York City.",
+    "tags": "C++17 · Raylib · Boost",
+    "stats": [
+      ["0.44 ms", "per frame for 10,000 tracks"],
+      ["484,564", "real buildings at 60 FPS"],
+      ["0", "bytes leaked, under Valgrind"]
+    ],
+    "image": { "src": "/media/ds_ground_launch.jpg", "width": 1280, "height": 720, "alt": "Interceptors climbing from a battery with green guidance lines reaching toward the raid, the Manhattan skyline behind them." },
+    "video": "/media/ds_card.mp4",
+    "actions": [["Run in your browser", "/play/defense-simulation/"]],
+    "rail": [
+      ["Role", "Systems programmer, solo"],
+      ["Timeline", "August 2026"],
+      ["Stack", "C++17, CMake, Raylib, Boost.Interprocess, GoogleTest, Emscripten"],
+      ["Runs on", "Windows (MSVC), Linux, and the browser (WebAssembly), profiled on a Raspberry Pi 4"]
+    ],
+    "links": [
+      ["Source on GitHub", "https://github.com/lukehinojosa/DefenseSimulation"],
+      ["Play on itch.io", "https://lukarbonite.itch.io/defense-simulation"]
+    ]
+  },
+  {
+    "slug": "lake-fighter",
+    "title": "Lake Fighter",
+    "kicker": "2D fighting game with rollback netcode",
+    "description": "A pixel-art fighting game on the shore of Lake Champlain, with motion inputs, a two-phase boss, and online play with rollback netcode. Playable in the browser.",
+    "card": "A native mussel defends Lake Champlain in a pixel-art fighting game, with motion inputs and rollback netcode for up to four players.",
+    "tags": "C++20 · Raylib · WebRTC",
+    "image": { "src": "/media/lf_ledges.jpg", "width": 1152, "height": 648, "alt": "A green mussel fights zebra mussels on a rocky shore at sunset." },
+    "rail": [
+      ["Role", "Solo"],
+      ["Timeline", "November to December 2026"],
+      ["Stack", "C++20, Raylib, YAML, WebRTC (libdatachannel), Emscripten"],
+      ["Runs on", "Windows, Linux, and the browser, with keyboard, controller or touch"]
+    ],
+    "links": [
+      ["Play full page", "https://lukarbonite.dev/LakeFighter/"],
+      ["Source on GitHub", "https://github.com/lukehinojosa/LakeFighter"]
+    ]
+  },
+  {
+    "slug": "schrodingers-pong",
+    "title": "Schrödinger's Pong",
+    "anchor": "pong",
+    "kicker": "Real-time multiplayer, no engine",
+    "description": "Cross-platform multiplayer Pong written from scratch in C++, with deterministic physics and a prediction system that hides a full second of latency.",
+    "card": "Cross-platform multiplayer that hides a full second of latency by showing every future the ball could have.",
+    "tags": "C++20 · WASM · WebSockets",
+    "image": { "src": "/media/pong_demo.webp", "width": 1280, "height": 720, "alt": "A pong field where the ball has split into yellow ghosts labelled up, mid and down." },
+    "rail": [
+      ["Role", "Lead systems & network programmer"],
+      ["Timeline", "March to June 2026, Network Programming"],
+      ["Stack", "C++20, Emscripten (WASM), libdatachannel, Raylib, Docker"],
+      ["Ships as", "Browser build, Windows, Linux Flatpak, arm64"]
+    ],
+    "links": [
+      ["Play on itch.io", "https://lukarbonite.itch.io/schrodingers-pong"],
+      ["Read the write-up", "/media/schrodingers-pong-writeup.pdf"],
+      ["Source on GitHub", "https://github.com/lukehinojosa/PongOnline"]
+    ]
+  },
+  {
+    "slug": "simple-autopickup",
+    "title": "Simple AutoPickup",
+    "anchor": "autopickup",
+    "kicker": "Made for our server, now on everyone else's",
+    "description": "An open-source Minecraft mod with 188,000+ downloads that puts items and experience straight into your inventory, across Fabric, Forge and NeoForge.",
+    "card": "A live open-source Minecraft mod with <span data-live=\"total-floor\">188,000</span>+ downloads, built for three mod loaders from one codebase.",
+    "tags": "Java · Mixin · Gradle",
+    "image": { "src": "/media/ap_multi_block.jpg", "width": 1280, "height": 720, "alt": "Mining a diamond ore vein in Minecraft." },
+    "rail": [
+      ["Role", "Creator and maintainer"],
+      ["Timeline", "May 2025 to present"],
+      ["Stack", "Java 8 to 25, SpongePowered Mixin, Fabric, Forge, NeoForge, Gradle, GitHub Actions"],
+      ["License", "AGPL-3.0"]
+    ],
+    "links": [
+      ["Modrinth", "https://modrinth.com/mod/simple-autopickup"],
+      ["CurseForge", "https://www.curseforge.com/minecraft/mc-mods/simple-autopickup"],
+      ["Source on GitHub", "https://github.com/Lukarbonite/AutoPickup"]
+    ]
+  }
+]

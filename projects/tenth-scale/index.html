@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenth Scale | Luke Hinojosa</title>
+<meta name="description" content="A rocket building and spaceflight simulator in a 1:10 scale Solar System, with staging, aerodynamics, orbits and a map view. Playable in the browser.">
+<link rel="canonical" href="https://lukarbonite.dev/projects/tenth-scale/">
+<meta property="og:title" content="Tenth Scale | Luke Hinojosa">
+<meta property="og:description" content="A rocket building and spaceflight simulator in a 1:10 scale Solar System, with staging, aerodynamics, orbits and a map view. Playable in the browser.">
+<meta property="og:url" content="https://lukarbonite.dev/projects/tenth-scale/">
+<meta property="og:image" content="https://lukarbonite.dev/media/ts_launch.jpg">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07101F">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300..900;1,300..900&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Luke Hinojosa, home">
+      <span class="brand-mark">LH</span>
+      <span class="brand-name">Luke Hinojosa</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/#projects">Projects</a>
+      <a href="/#about">About</a>
+      <a class="hide-sm" href="/#contact">Contact</a>
+      <button class="btn" type="button" data-resume="view">Résumé</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<article class="project">
+  <div class="wrap project-grid">
+    <header class="project-head">
+      <a class="back" href="/#projects">All projects</a>
+      <h1 id="content" tabindex="-1">Tenth Scale</h1>
+      <p class="kicker">Rocket building and spaceflight simulator</p>
+    </header>
+    <aside class="rail" aria-label="Project facts">
+      <dl>
+          <div><dt>Role</dt><dd>Design, rocket and flight, rendering</dd></div>
+          <div><dt>Team</dt><dd>Two people, with Calvin Williams</dd></div>
+          <div><dt>Timeline</dt><dd>November to December 2026, Game Physics</dd></div>
+          <div><dt>Stack</dt><dd>C++20, Raylib, GLSL, Cyclone physics, Dear ImGui, Emscripten</dd></div>
+          <div><dt>Runs on</dt><dd>Windows, Linux, and the browser (WebAssembly)</dd></div>
+      </dl>
+      <div class="links">
+          <a target="_blank" rel="noopener" href="https://lukarbonite.dev/TenthScale/">Play full page</a>
+          <a target="_blank" rel="noopener" href="https://github.com/lukehinojosa/TenthScale">Source on GitHub</a>
+      </div>
+    </aside>
+    <div class="project-main">
+<p class="summary">You stack a rocket out of pods, tanks, engines and decouplers, roll it out to the pad, and try to reach orbit. Every planet and moon is a tenth of its real size but keeps its real gravity, so getting to orbit takes about 2.4 km/s instead of 7.8 and a mission is short enough to play.</p>
+
+<div class="screen" data-tabs>
+  <div class="screen-bar">
+    <span>FLIGHT</span>
+    <div class="tabs" role="tablist" aria-label="Tenth Scale views">
+      <button class="tab" type="button" role="tab" id="tab-ts-launch" aria-selected="true" data-tab="ts-launch">Launch</button>
+      <button class="tab" type="button" role="tab" id="tab-ts-play" aria-selected="false" tabindex="-1" data-tab="ts-play">Play</button>
+      <button class="tab" type="button" role="tab" id="tab-ts-map" aria-selected="false" tabindex="-1" data-tab="ts-map">Map view</button>
+      <button class="tab" type="button" role="tab" id="tab-ts-build" aria-selected="false" tabindex="-1" data-tab="ts-build">Assembly</button>
+    </div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-ts-launch" data-panel="ts-launch">
+    <div class="stage"><video controls loading="lazy" width="1280" height="720" src="/media/ts_launch.mp4" poster="/media/ts_launch.jpg" muted loop playsinline preload="metadata" aria-label="A rocket lifts off from a coastal launch pad, leans east, climbs until the sky turns black, and drops its first stage."></video></div>
+    <div class="screen-foot"><span><strong>Pad to staging, 2&times; speed.</strong> The rocket leans into a gravity turn and drops its empty first stage a minute after launch.</span></div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-ts-play" data-panel="ts-play" hidden="until-found">
+    <div class="stage stage-play">
+      <img src="/media/ts_launch.jpg" alt="" width="1280" height="720" loading="lazy">
+      <div class="play-cover">
+        <button type="button" class="btn btn-solid" data-play="https://lukarbonite.dev/TenthScale/" data-play-title="Tenth Scale, running in the browser">Fly a rocket</button>
+        <span class="hint">57 MB download &middot; needs WebGL2, a keyboard and a mouse</span>
+      </div>
+    </div>
+    <div class="screen-foot"><span><strong>The whole game, compiled to WebAssembly.</strong> Choose Fly a Rocket, then Roll out to the launch pad. T holds it steady, Z opens the throttle, Space launches and stages, and D leans it east.</span><a class="hint" href="https://lukarbonite.dev/TenthScale/" target="_blank" rel="noopener">Open full page</a></div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-ts-map" data-panel="ts-map" hidden="until-found">
+    <div class="stage"><video controls loading="lazy" width="1280" height="720" src="/media/ts_map.mp4" poster="/media/ts_map.jpg" muted loop playsinline preload="none" aria-label="Map of the Earth from space. A blue line showing the rocket's path grows until it wraps all the way round as an orbit."></video></div>
+    <div class="screen-foot"><span><strong>Reaching orbit, 4&times; speed.</strong> The map predicts the path ahead while the engine burns. Once the line closes round the Earth, the rocket won't come back down.</span></div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-ts-build" tabindex="0" data-panel="ts-build" hidden="until-found">
+    <div class="stage"><img src="/media/ts_build.webp" alt="The assembly building, with a parts list on the left, a 32 metre rocket in the middle, and its stages on the right with the delta-v of each." width="1280" height="720" loading="lazy"></div>
+    <div class="screen-foot"><span><strong>The assembly building.</strong> Parts snap together with symmetry and undo, and each stage shows how much it can change the rocket's speed. The yellow and blue markers show whether it will fly straight.</span></div>
+  </div>
+</div>
+
+<p class="story">This was our final for Game Physics, made in four weeks. I designed the game and wrote the rocket, flight, map view and rendering. Calvin Williams built the Solar System it flies through: the planets and moons, their Kepler orbits, and the planet sandbox on the other half of the main menu. One small interface sits between the two, with a placeholder Solar System behind it at first, so neither of us had to wait for the other.</p>
+
+<h2 class="sub">What I built</h2>
+<div class="body-grid">
+  <ul class="built">
+    <li><b>A rocket that changes as it flies.</b><span>All the parts act as one rigid body. Its mass, center of mass and inertia are worked out again as fuel burns and stages drop, so a badly balanced rocket tumbles for the same reason a real one would.</span></li>
+    <li><b>Air that matters.</b><span>Drag acts on every part and fins make lift, so fins low on the rocket turn its nose into the wind. Engines push harder as the air thins out.</span></li>
+    <li><b>Steering that holds its heading.</b><span>A PD controller drives the reaction wheels and swivels the engines, either holding still or pointing along the orbit.</span></li>
+    <li><b>Time warp without drift.</b><span>Up to 1,000&times;, warp runs more of the same physics steps. Past that, a coasting rocket follows its orbit by formula, and a test checks that it ends up where small steps would have taken it.</span></li>
+    <li><b>One planet from the pad to orbit.</b><span>Trees, a city and a coastline up close, then haze, night lights and the curve of the Earth from above. Positions are double precision, because a Solar System is too big for 32-bit floats.</span></li>
+    <li><b>A test that flies to orbit.</b><span>One unit test launches the default rocket, flies a gravity turn and fails if it doesn't reach orbit with fuel to spare, so a physics change can't quietly break the game.</span></li>
+  </ul>
+  <dl class="metrics">
+    <div><dt>Speed needed for orbit</dt><dd>~2.4<small>km/s</small></dd></div>
+    <div><dt>Physics rate</dt><dd>50<small>Hz</small></dd></div>
+    <div><dt>Fastest time warp</dt><dd>100,000<small>&times;</small></dd></div>
+    <div><dt>Default rocket</dt><dd>25<small>parts</small></dd></div>
+    <div><dt>Its mass, full / empty</dt><dd>33.3 / 9.3<small>t</small></dd></div>
+    <div><dt>Test cases in the repository</dt><dd>254</dd></div>
+  </dl>
+</div>
+
+<figure class="figure">
+  <span class="label">One physics step, 50 times a second</span>
+  <div class="pipe">
+    <div class="node"><b>Forces</b><span>Gravity from the nearest body, thrust, drag and fin lift</span></div>
+    <div class="arrow" aria-hidden="true"><svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 6h20M15 1l5 5-5 5"/></svg></div>
+    <div class="node"><b>Integrate</b><span>New velocity, then position and rotation</span></div>
+    <div class="arrow" aria-hidden="true"><svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 6h20M15 1l5 5-5 5"/></svg></div>
+    <div class="node"><b>Contacts</b><span>The pad, the ground, and how hard it hit</span></div>
+    <div class="arrow" aria-hidden="true"><svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 6h20M15 1l5 5-5 5"/></svg></div>
+    <div class="node"><b>Orbit</b><span>High and low points, and the path ahead</span></div>
+  </div>
+  <figcaption>The rigid body math builds on Cyclone, the engine from Ian Millington's Game Physics Engine Development. Comments on the functions say which of us wrote them.</figcaption>
+</figure>
+    </div>
+  </div>
+</article>
+
+<nav class="pager" aria-label="More projects">
+  <div class="wrap">
+    <a rel="prev" href="/projects/simple-autopickup/"><span>Previous project</span><strong>Simple AutoPickup</strong></a>
+    <a rel="next" href="/projects/tensorfold-swarm/"><span>Next project</span><strong>TensorFold-Swarm</strong></a>
+  </div>
+</nav>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Luke Hinojosa.</span>
+    <span>Map data © OpenStreetMap contributors, ODbL.</span>
+  </div>
+</footer>
+
+<dialog class="resume" id="resume-viewer" closedby="any" aria-labelledby="resume-title">
+  <div class="resume-bar">
+    <h1 id="resume-title">Résumé</h1>
+    <div class="resume-tools">
+      <div class="resume-zoom" role="group" aria-label="Zoom">
+        <button class="sbtn" type="button" data-zoom="out" aria-label="Zoom out" disabled>&minus;</button>
+        <output id="resume-zoom-level" aria-label="Zoom level">100%</output>
+        <button class="sbtn" type="button" data-zoom="in" aria-label="Zoom in" disabled>+</button>
+      </div>
+      <button class="sbtn" type="button" id="resume-save" disabled>Download</button>
+      <form method="dialog"><button class="sbtn">Close</button></form>
+    </div>
+  </div>
+  <div class="resume-scroll" id="resume-scroll" role="region" aria-label="Résumé pages" tabindex="0" autofocus>
+    <p class="resume-status" id="resume-status" role="status"></p>
+    <div class="resume-error" id="resume-error" hidden>
+      <p>The résumé couldn't be loaded right now. You can try again, or email <a href="mailto:lumahi@proton.me">lumahi@proton.me</a> and I'll send a copy.</p>
+      <button class="sbtn" type="button" id="resume-retry">Try again</button>
+    </div>
+    <div class="resume-pages" id="resume-pages"></div>
+  </div>
+</dialog>
+
+<script src="/script.js"></script>
+</body>
+</html>

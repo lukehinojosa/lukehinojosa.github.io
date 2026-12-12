@@ -1,0 +1,26 @@
+<article class="project">
+  <div class="wrap project-grid">
+    <header class="project-head">
+      <a class="back" href="/#projects">All projects</a>
+      <h1 id="content" tabindex="-1">{{title}}</h1>
+      <p class="kicker">{{kicker}}</p>
+    </header>
+    <aside class="rail" aria-label="Project facts">
+      <dl>
+          {{rail}}
+      </dl>
+      <div class="links">
+          {{links}}
+      </div>
+    </aside>
+    <div class="project-main">
+{{body}}
+    </div>
+  </div>
+</article>
+
+<nav class="pager" aria-label="More projects">
+  <div class="wrap">
+    {{pager}}
+  </div>
+</nav>

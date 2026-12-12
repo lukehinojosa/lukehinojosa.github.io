@@ -679,22 +679,57 @@
     }));
   })();
 
-  /* ---------------- Defense Simulation: in-browser build ---------------- */
-  (function playSim() {
-    const stage = document.getElementById("ds-play");
-    const btn = document.getElementById("ds-play-btn");
-    if (!stage || !btn) return;
-    // Load on demand: the wasm build and city map are about 5 MB.
-    btn.addEventListener("click", () => {
+  /* ---------------- playable builds, loaded on demand because they are large ---------------- */
+  document.querySelectorAll("[data-play]").forEach((btn) =>
+  {
+    btn.addEventListener("click", () =>
+    {
       const frame = document.createElement("iframe");
-      frame.src = "play/defense-simulation/";
-      frame.title = "Defense Simulation, running in the browser";
-      frame.allow = "fullscreen";
-      frame.allowFullscreen = true;
-      stage.replaceChildren(frame);
+      frame.src = btn.dataset.play;
+      frame.title = btn.dataset.playTitle;
+      frame.allow = "fullscreen; autoplay; gamepad";
+      btn.closest(".stage").replaceChildren(frame);
       frame.focus();
     });
-  })();
+  });
+
+  /* ---------------- project cards: play a short clip on hover or focus ---------------- */
+  document.querySelectorAll("[data-preview]").forEach((img) =>
+  {
+    const card = img.closest(".card, .mini");
+    let video = null;
+    const start = () =>
+    {
+      if (reduceMotion)
+      {
+        return;
+      }
+      if (!video)
+      {
+        video = document.createElement("video");
+        video.muted = video.loop = video.playsInline = true;
+        video.setAttribute("aria-hidden", "true");
+        video.src = img.dataset.preview;
+      }
+      img.after(video);
+      video.play().catch(() => {});
+    };
+    const stop = () =>
+    {
+      video?.pause();
+      video?.remove();
+    };
+    card.addEventListener("pointerenter", (e) =>
+    {
+      if (e.pointerType === "mouse")
+      {
+        start();
+      }
+    });
+    card.addEventListener("pointerleave", stop);
+    card.addEventListener("focusin", start);
+    card.addEventListener("focusout", stop);
+  });
 
   /* ---------------- Defense Simulation clip reel ---------------- */
   (function clipReel() {
@@ -810,11 +845,15 @@
 
   /* ---------------- Downloads chart ---------------- */
   (function chart() {
+    const host = document.getElementById("dl-chart");
+    if (!host)
+    {
+      return;
+    }
     // Fallback snapshot (Modrinth CSV export, 2026-09-15). data/modrinth-downloads.json replaces it
     // when present; a scheduled GitHub Action refreshes that file from Modrinth analytics.
     let data = [["2025-05-29",1],["2025-06-05",30],["2025-06-12",60],["2025-06-19",84],["2025-06-26",81],["2025-07-03",123],["2025-07-10",138],["2025-07-18",145],["2025-07-25",111],["2025-08-01",163],["2025-08-08",186],["2025-08-15",185],["2025-08-22",214],["2025-08-29",196],["2025-09-05",212],["2025-09-12",228],["2025-09-19",224],["2025-09-26",226],["2025-10-03",231],["2025-10-10",319],["2025-10-17",265],["2025-10-25",268],["2025-11-01",269],["2025-11-08",286],["2025-11-15",298],["2025-11-22",254],["2025-11-29",328],["2025-12-06",241],["2025-12-13",284],["2025-12-20",296],["2025-12-27",535],["2026-01-03",514],["2026-01-10",474],["2026-01-17",446],["2026-01-24",590],["2026-01-31",504],["2026-02-08",605],["2026-02-15",660],["2026-02-22",626],["2026-03-01",733],["2026-03-08",634],["2026-03-15",622],["2026-03-22",662],["2026-03-29",719],["2026-04-05",724],["2026-04-12",811],["2026-04-19",672],["2026-04-26",473],["2026-05-03",669],["2026-05-10",690],["2026-05-18",799],["2026-05-25",945],["2026-06-01",1143],["2026-06-08",1231],["2026-06-15",932],["2026-06-22",1221],["2026-06-29",1013],["2026-07-06",947],["2026-07-13",1069],["2026-07-20",1129],["2026-07-27",1116],["2026-08-03",1125],["2026-08-10",1221],["2026-08-17",2021],["2026-08-25",4827],["2026-09-01",7148],["2026-09-08",8120]]
       .map(([d, v]) => ({ d: new Date(d + "T00:00:00"), v }));
-    const host = document.getElementById("dl-chart");
     const tip = document.getElementById("dl-tip");
     const tbody = document.querySelector("#dl-table tbody");
     const caption = document.getElementById("dl-caption");
@@ -941,7 +980,7 @@
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => (json && Array.isArray(json.weeks) ? { json, weeks: json.weeks.filter((w) => /^\d{4}-\d{2}-\d{2}$/.test(w.start) && Number.isFinite(w.downloads)) } : null))
       .catch(() => null);
-    Promise.all([getWeeks("data/modrinth-downloads.json"), getWeeks("data/curseforge-weekly.json")]).then(([mr, cf]) => {
+    Promise.all([getWeeks("/data/modrinth-downloads.json"), getWeeks("/data/curseforge-weekly.json")]).then(([mr, cf]) => {
       if (!mr || mr.weeks.length < 4) return;
       const cfByWeek = new Map((cf ? cf.weeks : []).map((w) => [w.start, w]));
       data = mr.weeks.map((w) => {

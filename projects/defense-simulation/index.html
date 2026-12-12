@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defense Simulation | Luke Hinojosa</title>
+<meta name="description" content="A multithreaded C++ engine that tracks hostile missiles, guides interceptors with Proportional Navigation, and streams it all to a 3D display over a 1:1 New York City.">
+<link rel="canonical" href="https://lukarbonite.dev/projects/defense-simulation/">
+<meta property="og:title" content="Defense Simulation | Luke Hinojosa">
+<meta property="og:description" content="A multithreaded C++ engine that tracks hostile missiles, guides interceptors with Proportional Navigation, and streams it all to a 3D display over a 1:1 New York City.">
+<meta property="og:url" content="https://lukarbonite.dev/projects/defense-simulation/">
+<meta property="og:image" content="https://lukarbonite.dev/media/ds_ground_launch.jpg">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07101F">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300..900;1,300..900&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Luke Hinojosa, home">
+      <span class="brand-mark">LH</span>
+      <span class="brand-name">Luke Hinojosa</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/#projects">Projects</a>
+      <a href="/#about">About</a>
+      <a class="hide-sm" href="/#contact">Contact</a>
+      <button class="btn" type="button" data-resume="view">Résumé</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<article class="project">
+  <div class="wrap project-grid">
+    <header class="project-head">
+      <a class="back" href="/#projects">All projects</a>
+      <h1 id="content" tabindex="-1">Defense Simulation</h1>
+      <p class="kicker">Real-Time Air Defense &amp; Telemetry Suite</p>
+    </header>
+    <aside class="rail" aria-label="Project facts">
+      <dl>
+          <div><dt>Role</dt><dd>Systems programmer, solo</dd></div>
+          <div><dt>Timeline</dt><dd>August 2026</dd></div>
+          <div><dt>Stack</dt><dd>C++17, CMake, Raylib, Boost.Interprocess, GoogleTest, Emscripten</dd></div>
+          <div><dt>Runs on</dt><dd>Windows (MSVC), Linux, and the browser (WebAssembly), profiled on a Raspberry Pi 4</dd></div>
+      </dl>
+      <div class="links">
+          <a target="_blank" rel="noopener" href="https://github.com/lukehinojosa/DefenseSimulation">Source on GitHub</a>
+          <a target="_blank" rel="noopener" href="https://lukarbonite.itch.io/defense-simulation">Play on itch.io</a>
+      </div>
+    </aside>
+    <div class="project-main">
+<p class="summary">A multithreaded engine that tracks hostile missiles, assigns interceptors, and guides them in with Proportional Navigation, then streams every frame to a separate 3D command-and-control display built on a real 1:1 map of Midtown Manhattan.</p>
+
+<div class="screen" data-tabs>
+  <div class="screen-bar">
+    <span>C2 TACTICAL DISPLAY</span>
+    <div class="tabs" role="tablist" aria-label="Defense Simulation views">
+      <button class="tab" type="button" role="tab" id="tab-ds-play" aria-selected="true" data-tab="ds-play">Play</button>
+      <button class="tab" type="button" role="tab" id="tab-ds-launch" aria-selected="false" tabindex="-1" data-tab="ds-launch">Clips</button>
+      <button class="tab" type="button" role="tab" id="tab-ds-salvo" aria-selected="false" tabindex="-1" data-tab="ds-salvo">Salvo</button>
+      <button class="tab" type="button" role="tab" id="tab-ds-manhattan" aria-selected="false" tabindex="-1" data-tab="ds-manhattan">Manhattan</button>
+      <button class="tab" type="button" role="tab" id="tab-ds-lod" aria-selected="false" tabindex="-1" data-tab="ds-lod">LOD tuner</button>
+    </div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-ds-play" data-panel="ds-play">
+    <div class="stage stage-play">
+      <img src="/media/ds_ground_launch.jpg" alt="" width="1280" height="720" loading="lazy">
+      <div class="play-cover">
+        <button type="button" class="btn btn-solid" data-play="/play/defense-simulation/" data-play-title="Defense Simulation, running in the browser">Run the simulation</button>
+        <span class="hint">5 MB download &middot; needs WebGL2 &middot; works on phones</span>
+      </div>
+    </div>
+    <div class="screen-foot"><span><strong>The real engine, compiled to WebAssembly.</strong> The same C++ raid and guidance code as the native build, stepping a 100-missile raid in your browser over every building in New York City. Drag to orbit, scroll to zoom, click a missile to follow it.</span><a class="hint" href="/play/defense-simulation/" target="_blank" rel="noopener">Open full page</a></div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-ds-launch" data-panel="ds-launch" hidden="until-found">
+    <div class="stage"><video controls loading="lazy" width="1280" height="720" id="ds-reel" src="/media/ds_ground_launch.mp4" poster="/media/ds_ground_launch.jpg" muted playsinline preload="none" aria-label="Slow-motion orbit at ground level as interceptors launch from the battery and pitch over toward the incoming raid, with the Manhattan skyline compressed behind them by a long lens."></video></div>
+    <div class="screen-foot">
+      <div class="controls">
+        <div class="seg reel" role="group" aria-label="Clip">
+          <button type="button" aria-pressed="true" data-clip="/media/ds_ground_launch" data-title="Battery launch, 0.3&times; speed." data-text="Interceptors climb out and pitch over toward the raid while green ProNav lines track every hostile, shot on a long lens that stacks the skyline behind them." data-alt="Slow-motion orbit at ground level as interceptors launch from the battery and pitch over toward the incoming raid, with the Manhattan skyline compressed behind them by a long lens.">Launch</button>
+          <button type="button" aria-pressed="false" data-clip="/media/ds_hostile_intercept" data-title="Chasing a hostile to its kill, 0.5&times; speed." data-text="The camera rides one inbound missile (red) over the East River until an interceptor's proximity fuze detonates beside it." data-alt="Follow camera on a red hostile missile flying over Manhattan and the East River until an interceptor detonates next to it in an orange blast sphere.">Hostile chase</button>
+          <button type="button" aria-pressed="false" data-clip="/media/ds_interceptor_terminal" data-title="Riding an interceptor through terminal homing, 0.5&times; speed." data-text="ProNav bends the round onto the hostile's path in the last seconds before the fuze fires." data-alt="Follow camera on a green interceptor as it turns onto a red hostile missile and detonates in an orange blast sphere above the city.">Terminal homing</button>
+          <button type="button" aria-pressed="false" data-clip="/media/ds_skyline_close" data-title="Leakers killed close in." data-text="The last hostiles to get through the outer layer are stopped above Midtown, with fuze detonations bursting over the skyline." data-alt="Low view across Manhattan as several orange proximity-fuze detonations burst in the sky above the city.">Close kills</button>
+          <button type="button" aria-pressed="false" data-clip="/media/ds_battery_launch" data-title="The battery answers the raid." data-text="Standing and on-demand launches climb out over the harbor as the engagement manager assigns a round to each threat." data-alt="Low wide view over New York Harbor as interceptor launches rise from the city and green guidance lines fan out toward the raid.">Battery</button>
+          <button type="button" aria-pressed="false" data-clip="/media/ds_raid_overview" data-title="The full raid, 1.5&times; speed." data-text="A wide orbit from launch to the first exchanges: every green line is an interceptor homing on its assigned hostile." data-alt="Wide orbiting view of the whole metro map as a dense web of green guidance lines converges over the city.">Raid</button>
+          <button type="button" aria-pressed="false" data-clip="/media/ds_city_defense_orbit" data-title="The heaviest exchange, 2&times; speed." data-text="An orbit of the defended city as the raid thins out, detonations marking each kill." data-alt="Orbiting view of the city map as green guidance lines thin out and orange detonations mark intercepts overhead.">Exchange</button>
+          <button type="button" aria-pressed="false" data-clip="/media/ds_tactical_overhead" data-title="Tactical overhead, 3&times; speed." data-text="The whole engagement from above, from a sky full of tracks to the last few intercepts." data-alt="Near top-down view of the metro map as the web of green guidance lines clears and scattered orange detonations remain.">Overhead</button>
+        </div>
+      </div>
+      <span id="ds-reel-cap"><strong>Battery launch, 0.3&times; speed.</strong> Interceptors climb out and pitch over toward the raid while green ProNav lines track every hostile, shot on a long lens that stacks the skyline behind them.</span>
+    </div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-ds-salvo" tabindex="0" data-panel="ds-salvo" hidden="until-found">
+    <div class="stage"><img src="/media/ds_salvo.webp" alt="C2 visualizer during a 100-threat raid: green ProNav line-of-sight lines connect interceptors to hostile missiles above the Manhattan skyline, with a HUD showing 97 active hostiles and 60 FPS." width="1280" height="720" loading="lazy"></div>
+    <div class="screen-foot"><span><strong>100-threat raid, 14 s in.</strong> Green lines are ProNav line-of-sight from each interceptor to its assigned hostile. HUD reads live telemetry rate and throughput.</span></div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-ds-manhattan" tabindex="0" data-panel="ds-manhattan" hidden="until-found">
+    <div class="stage"><img src="/media/ds_manhattan.webp" alt="Close view of Midtown Manhattan extruded from OpenStreetMap building footprints at real heights, with the East River in blue and the UN Secretariat marked." width="1280" height="720" loading="lazy"></div>
+    <div class="screen-foot"><span><strong>The defended asset: the UN Secretariat.</strong> Buildings extruded from OpenStreetMap footprints at their real heights, drawn with instanced meshes in one call per building class.</span></div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-ds-lod" tabindex="0" data-panel="ds-lod" hidden="until-found">
+    <div class="stage"><img src="/media/ds_lodtuner.webp" alt="Wide view of New York City in the visualizer with an in-app LOD tuner panel showing distance and grid-size sliders for seven detail tiers." width="1280" height="720" loading="lazy"></div>
+    <div class="screen-foot"><span><strong>In-app LOD tuner.</strong> A debug panel I built to tune seven level-of-detail tiers live while holding 60 FPS across the whole metro.</span></div>
+  </div>
+</div>
+
+<p class="story">I wanted to try the kind of work defense engineers actually do, and most of it was past what I knew. I'd never heard of IPC or ProNav, and I'd never used a test framework or a profiler beyond an FPS counter. It began as two separate projects: a missile tracker built on an octree, and two programs sharing memory. Combining them worked, but the tracker had nothing to do with what it tracked. Interceptors gave it a purpose, and learning how they're really guided led me to Proportional Navigation.</p>
+
+<h2 class="sub">What I built</h2>
+<div class="body-grid">
+  <ul class="built">
+    <li><b>Proportional Navigation with real airframe limits.</b><span>The command a = N·(V<sub>r</sub> × Ω) is capped at the interceptor's G-limit and thrust, so rounds arc through turns instead of pivoting. Convergence is tested against crossing, inbound, and weaving targets for N = 3, 4, and 5.</span></li>
+    <li><b>An octree that rebuilds 60 times a second without touching the allocator.</b><span>Nodes live in one contiguous pool and reset instead of freeing. Profiling on a Pi 4 showed allocator churn was the real cost; pooling cut frame time from 12.3 ms to 6.0 ms and L1 cache misses by 44%.</span></li>
+    <li><b>A swept proximity fuze.</b><span>At Mach 3 closing speeds a round moves about 30 m per frame, so a point check tunnels straight through the target. The fuze tests closest approach across the whole step.</span></li>
+    <li><b>Two telemetry transports behind one interface.</b><span>Locally, a lock-free seqlock ring in shared memory with zero allocation on publish. Remotely, UDP with a zig-zag + VLQ codec that shrinks a 30 B record to about 12 to 15 B, so the entire scene fits in one datagram.</span></li>
+    <li><b>My first real test suite and profiler.</b><span>CMake presets for MSVC and Linux, a data-driven YAML scenario, 61 GoogleTest cases, and a clean Valgrind report: 0 bytes in use at exit.</span></li>
+  </ul>
+  <dl class="metrics">
+    <div><dt>Frame time, 10,000 entities</dt><dd>0.44<small>ms</small></dd></div>
+    <div><dt>Frame time, 50,000 entities</dt><dd>1.6<small>ms</small></dd></div>
+    <div><dt>Octree rebuild, pooled vs. linked (Pi 4)</dt><dd>2.05<small>× faster</small></dd></div>
+    <div><dt>Building instances at 60 FPS</dt><dd>484,564</dd></div>
+    <div><dt>Bytes per track on the wire</dt><dd>12 to 15<small>B</small></dd></div>
+    <div><dt>Unit tests / leaked bytes</dt><dd>61 / 0</dd></div>
+  </dl>
+</div>
+
+<figure class="figure">
+  <span class="label">Architecture: one engine, decoupled consumers</span>
+  <div class="pipe">
+    <div class="node"><b>defense_sim</b><span>Thread pool kinematics at 60 Hz → octree index → ProNav guidance → engagement manager</span></div>
+    <div class="arrow" aria-hidden="true"><svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 6h20M15 1l5 5-5 5"/></svg></div>
+    <div class="stack">
+      <div class="node"><b>Shared memory</b><span>Seqlock ring buffer, zero-copy, local</span></div>
+      <div class="node"><b>UDP</b><span>Zig-zag + VLQ codec, remote over Tailscale</span></div>
+    </div>
+    <div class="arrow" aria-hidden="true"><svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 6h20M15 1l5 5-5 5"/></svg></div>
+    <div class="node"><b>ITelemetryConsumer</b><span>Transport-agnostic interface; one flag picks the source</span></div>
+    <div class="arrow" aria-hidden="true"><svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 6h20M15 1l5 5-5 5"/></svg></div>
+    <div class="stack">
+      <div class="node"><b>c2_visualizer</b><span>Raylib 3D display and HUD</span></div>
+      <div class="node"><b>telemetry_monitor</b><span>Console threat and rate readout</span></div>
+    </div>
+  </div>
+  <figcaption>Rendering and monitoring run in their own processes, so they add zero cost to the engine loop. The same visualizer binary reads a Pi's shared memory locally or a UDP stream on a Windows PC.</figcaption>
+</figure>
+    </div>
+  </div>
+</article>
+
+<nav class="pager" aria-label="More projects">
+  <div class="wrap">
+    <a rel="prev" href="/projects/tensorfold-swarm/"><span>Previous project</span><strong>TensorFold-Swarm</strong></a>
+    <a rel="next" href="/projects/lake-fighter/"><span>Next project</span><strong>Lake Fighter</strong></a>
+  </div>
+</nav>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Luke Hinojosa.</span>
+    <span>Map data © OpenStreetMap contributors, ODbL.</span>
+  </div>
+</footer>
+
+<dialog class="resume" id="resume-viewer" closedby="any" aria-labelledby="resume-title">
+  <div class="resume-bar">
+    <h1 id="resume-title">Résumé</h1>
+    <div class="resume-tools">
+      <div class="resume-zoom" role="group" aria-label="Zoom">
+        <button class="sbtn" type="button" data-zoom="out" aria-label="Zoom out" disabled>&minus;</button>
+        <output id="resume-zoom-level" aria-label="Zoom level">100%</output>
+        <button class="sbtn" type="button" data-zoom="in" aria-label="Zoom in" disabled>+</button>
+      </div>
+      <button class="sbtn" type="button" id="resume-save" disabled>Download</button>
+      <form method="dialog"><button class="sbtn">Close</button></form>
+    </div>
+  </div>
+  <div class="resume-scroll" id="resume-scroll" role="region" aria-label="Résumé pages" tabindex="0" autofocus>
+    <p class="resume-status" id="resume-status" role="status"></p>
+    <div class="resume-error" id="resume-error" hidden>
+      <p>The résumé couldn't be loaded right now. You can try again, or email <a href="mailto:lumahi@proton.me">lumahi@proton.me</a> and I'll send a copy.</p>
+      <button class="sbtn" type="button" id="resume-retry">Try again</button>
+    </div>
+    <div class="resume-pages" id="resume-pages"></div>
+  </div>
+</dialog>
+
+<script src="/script.js"></script>
+</body>
+</html>

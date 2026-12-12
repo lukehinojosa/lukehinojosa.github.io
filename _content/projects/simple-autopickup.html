@@ -1,0 +1,55 @@
+<p class="summary">Items and experience go straight into your inventory the moment you break a block or defeat a mob. Simple idea, hard to do right in someone else's engine: it has to credit the correct player, survive every mod that breaks blocks its own way, and keep working as Minecraft changes underneath it.</p>
+
+<div class="screen" data-tabs>
+  <div class="screen-bar">
+    <span>IN GAME</span>
+    <div class="tabs" role="tablist" aria-label="AutoPickup clips">
+      <button class="tab" type="button" role="tab" id="tab-ap-multi" aria-selected="true" data-tab="ap-multi">Vein mining</button>
+      <button class="tab" type="button" role="tab" id="tab-ap-one" aria-selected="false" tabindex="-1" data-tab="ap-one">Single block</button>
+      <button class="tab" type="button" role="tab" id="tab-ap-menu" aria-selected="false" tabindex="-1" data-tab="ap-menu">Config menu</button>
+    </div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-ap-multi" data-panel="ap-multi">
+    <div class="stage"><video controls loading="lazy" width="1280" height="720" src="/media/ap_multi_block.mp4" poster="/media/ap_multi_block.jpg" muted loop playsinline preload="metadata" aria-label="Mining a diamond ore vein; every drop goes directly into the hotbar."></video></div>
+    <div class="screen-foot"><span><strong>Chain mining.</strong> Every block in the vein is attributed back to the player who started it, with XP.</span></div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-ap-one" data-panel="ap-one" hidden="until-found">
+    <div class="stage"><video controls loading="lazy" width="1280" height="720" src="/media/ap_one_block.mp4" poster="/media/ap_one_block.jpg" muted loop playsinline preload="none" aria-label="Breaking a single block; the item appears in the inventory with no dropped entity."></video></div>
+    <div class="screen-foot"><span><strong>No item entities spawn.</strong> Drops skip the world entirely, which also lightens server load.</span></div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-ap-menu" data-panel="ap-menu" hidden="until-found">
+    <div class="stage"><video controls loading="lazy" width="1280" height="720" src="/media/ap_yacl_menu.mp4" poster="/media/ap_yacl_menu.jpg" muted loop playsinline preload="none" aria-label="The in-game configuration menu with per-feature toggles."></video></div>
+    <div class="screen-foot"><span><strong>Per-player settings.</strong> Options the server doesn't allow are greyed out automatically.</span></div>
+  </div>
+</div>
+
+<p class="story">Two of my friends wanted a mod for our Minecraft server that put items straight into their inventory. I went looking and couldn't find one that did it, so I learned Fabric and Mixin and wrote it myself. It grew from there: more loaders, more versions, and bug reports from people I'd never met.</p>
+
+<h2 class="sub">What I built</h2>
+<div class="body-grid">
+  <ul class="built">
+    <li><b>One codebase, sixteen builds.</b><span>A Gradle multi-project produces jars for Fabric, Forge, and NeoForge across Minecraft 1.12.2 to 26.3, from Java 8 bytecode on the 2017 release to the Java 25 unobfuscated releases. Session tracking, loot splitting, and permissions live in a core module that compiles with no Minecraft types at all, so every version, even the pre-Mojang-mappings 1.12.2, shares one implementation behind thin per-version adapters.</span></li>
+    <li><b>Correct attribution through more than a dozen injection points.</b><span>Mixins track which break is "on the stack," so chain-miners and collapsing bamboo credit the player while automated farms running nearby are never siphoned into their inventory.</span></li>
+    <li><b>Game-feel details that players notice.</b><span>Experience is cached and applied after the tool takes durability damage, so Mending behaves exactly like vanilla. Mob loot and XP can be split evenly among everyone who landed a hit.</span></li>
+    <li><b>A three-tier permission model.</b><span>Server defaults, per-player admin overrides, and client preferences, synced through a hidden command channel that works across mismatched versions.</span></li>
+    <li><b>Maintained in public.</b><span>Bug reports from players drive the roadmap. All 25 GitHub issues are closed, and a public API lets other mods route rewards through AutoPickup.</span></li>
+  </ul>
+  <dl class="metrics">
+    <div><dt>Downloads, Modrinth</dt><dd data-live="modrinth">159,327</dd></div>
+    <div><dt>Downloads, CurseForge</dt><dd data-live="curseforge">28,749</dd></div>
+    <div><dt>Minecraft versions supported</dt><dd data-live="versions">13</dd></div>
+    <div><dt>Mod loaders</dt><dd data-live="loaders">3</dd></div>
+    <div><dt>GitHub issues closed</dt><dd>25 / 25</dd></div>
+    <div><dt>Latest full week, Modrinth</dt><dd data-live="latest-week">6,956</dd></div>
+  </dl>
+</div>
+
+<figure class="figure">
+  <span class="label">Weekly downloads on Modrinth and CurseForge</span>
+  <div class="chart-wrap"><div id="dl-chart"></div><div class="chart-tip" id="dl-tip" hidden></div></div>
+  <details class="table-view">
+    <summary>View as table</summary>
+    <div class="tv-scroll" role="region" aria-label="Weekly downloads table" tabindex="0"><table id="dl-table"><thead><tr><th scope="col">Week of</th><th scope="col">Modrinth</th><th scope="col">CurseForge</th></tr></thead><tbody></tbody></table></div>
+  </details>
+  <figcaption id="dl-caption">Weekly downloads from Modrinth analytics and CurseForge's author stats, full weeks through Sep 27, 2026. CurseForge weeks before Mar 20, 2026 are estimated.</figcaption>
+</figure>

@@ -1,0 +1,51 @@
+<p class="summary">You're an Eastern lampmussel, a native of Lake Champlain, and invasive zebra mussels are taking over the Burlington shore. Beat them, collect them before they reattach, and then survive the researcher wading in to take samples.</p>
+
+<div class="screen" data-tabs>
+  <div class="screen-bar">
+    <span>ON THE SHORE</span>
+    <div class="tabs" role="tablist" aria-label="Lake Fighter views">
+      <button class="tab" type="button" role="tab" id="tab-lf-play" aria-selected="true" data-tab="lf-play">Play</button>
+      <button class="tab" type="button" role="tab" id="tab-lf-fight" aria-selected="false" tabindex="-1" data-tab="lf-fight">The Ledges</button>
+      <button class="tab" type="button" role="tab" id="tab-lf-boss" aria-selected="false" tabindex="-1" data-tab="lf-boss">Boss</button>
+    </div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-lf-play" data-panel="lf-play">
+    <div class="stage stage-play">
+      <img src="/media/lf_ledges.jpg" alt="" width="1152" height="648" loading="lazy">
+      <div class="play-cover">
+        <button type="button" class="btn btn-solid" data-play="https://lukarbonite.dev/LakeFighter/" data-play-title="Lake Fighter, running in the browser">Start fighting</button>
+        <span class="hint">7 MB download &middot; plays music &middot; works on phones</span>
+      </div>
+    </div>
+    <div class="screen-foot"><span><strong>The full game, in your browser.</strong> WASD moves, U I O punch and J K L kick. Controllers and touch work too, and the pause menu lists every move.</span><a class="hint" href="https://lukarbonite.dev/LakeFighter/" target="_blank" rel="noopener">Open full page</a></div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-lf-fight" data-panel="lf-fight" hidden="until-found">
+    <div class="stage"><video controls loading="lazy" width="1152" height="648" src="/media/lf_ledges.mp4" poster="/media/lf_ledges.jpg" muted loop playsinline preload="none" aria-label="The player fights a large brown Colony and several smaller zebra mussels on a rocky shore, knocking them down and collecting them."></video></div>
+    <div class="screen-foot"><span><strong>Stage 3, The Ledges.</strong> The big one is a Colony, which shrugs off a hit while it winds up its own. Beaten mussels have to be collected before they get back up.</span></div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-lf-boss" data-panel="lf-boss" hidden="until-found">
+    <div class="stage"><video controls loading="lazy" width="1152" height="648" src="/media/lf_boss.mp4" poster="/media/lf_boss.jpg" muted loop playsinline preload="none" aria-label="A giant researcher in blue gloves stands in the lake, slapping at the player and sealing them in a sample bag."></video></div>
+    <div class="screen-foot"><span><strong>Stage 4, The Transect.</strong> Dodge the hands, hit them while they're down, and mash your way out of the sample bag.</span></div>
+  </div>
+</div>
+
+<p class="story">I go to college in Burlington, beside the lake this is set in, and the moves come from the real animals. Lampmussels wave a fish-shaped lure to attract hosts, so that's the super. Zebra mussels anchor themselves with threads, so one of them whips you with them. Underneath is a proper fighting game, with frame data, blocking, cancels and quarter-circle inputs.</p>
+
+<h2 class="sub">What I built</h2>
+<div class="body-grid">
+  <ul class="built">
+    <li><b>Rollback netcode.</b><span>Your own inputs show up two frames later, whatever the connection. The game guesses what the other player did, and when the real input arrives it rewinds up to 12 frames and replays. Checksums catch any copy that drifts, and it reloads from the host.</span></li>
+    <li><b>Online from a web page.</b><span>Matches connect browsers and desktops directly over WebRTC, with a relay when that fails. One on one, two on two, or the arcade run with a friend.</span></li>
+    <li><b>Inputs that forgive you.</b><span>A buffer and motion parser turn a keyboard, controller or touchscreen into fighting game directions at 60 Hz, so a slightly messy quarter circle still comes out.</span></li>
+    <li><b>Enemies that play by the rules.</b><span>The AI presses the same buttons a player does. Each difficulty sets its reaction time in frames, how often it blocks, and how well it swats you out of the air.</span></li>
+    <li><b>Fighters and stages as data.</b><span>Every hitbox, frame count and enemy wave lives in YAML, so balancing the game doesn't mean recompiling it.</span></li>
+  </ul>
+  <dl class="metrics">
+    <div><dt>Simulation rate</dt><dd>60<small>Hz</small></dd></div>
+    <div><dt>Input delay online</dt><dd>2<small>frames</small></dd></div>
+    <div><dt>Furthest rewind</dt><dd>12<small>frames</small></dd></div>
+    <div><dt>Players online</dt><dd>up to 4</dd></div>
+    <div><dt>Characters / stages</dt><dd>7 / 4</dd></div>
+    <div><dt>Test cases in the repository</dt><dd>258</dd></div>
+  </dl>
+</div>

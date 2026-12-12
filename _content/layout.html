@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{url}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{image}}">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07101F">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300..900;1,300..900&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Luke Hinojosa, home">
+      <span class="brand-mark">LH</span>
+      <span class="brand-name">Luke Hinojosa</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/#projects">Projects</a>
+      <a href="/#about">About</a>
+      <a class="hide-sm" href="/#contact">Contact</a>
+      <button class="btn" type="button" data-resume="view">Résumé</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+{{main}}
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Luke Hinojosa.</span>
+    <span>Map data © OpenStreetMap contributors, ODbL.</span>
+  </div>
+</footer>
+
+<dialog class="resume" id="resume-viewer" closedby="any" aria-labelledby="resume-title">
+  <div class="resume-bar">
+    <h1 id="resume-title">Résumé</h1>
+    <div class="resume-tools">
+      <div class="resume-zoom" role="group" aria-label="Zoom">
+        <button class="sbtn" type="button" data-zoom="out" aria-label="Zoom out" disabled>&minus;</button>
+        <output id="resume-zoom-level" aria-label="Zoom level">100%</output>
+        <button class="sbtn" type="button" data-zoom="in" aria-label="Zoom in" disabled>+</button>
+      </div>
+      <button class="sbtn" type="button" id="resume-save" disabled>Download</button>
+      <form method="dialog"><button class="sbtn">Close</button></form>
+    </div>
+  </div>
+  <div class="resume-scroll" id="resume-scroll" role="region" aria-label="Résumé pages" tabindex="0" autofocus>
+    <p class="resume-status" id="resume-status" role="status"></p>
+    <div class="resume-error" id="resume-error" hidden>
+      <p>The résumé couldn't be loaded right now. You can try again, or email <a href="mailto:lumahi@proton.me">lumahi@proton.me</a> and I'll send a copy.</p>
+      <button class="sbtn" type="button" id="resume-retry">Try again</button>
+    </div>
+    <div class="resume-pages" id="resume-pages"></div>
+  </div>
+</dialog>
+
+{{scripts}}
+</body>
+</html>

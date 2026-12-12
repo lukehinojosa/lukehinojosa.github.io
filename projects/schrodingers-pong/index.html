@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schrödinger's Pong | Luke Hinojosa</title>
+<meta name="description" content="Cross-platform multiplayer Pong written from scratch in C++, with deterministic physics and a prediction system that hides a full second of latency.">
+<link rel="canonical" href="https://lukarbonite.dev/projects/schrodingers-pong/">
+<meta property="og:title" content="Schrödinger's Pong | Luke Hinojosa">
+<meta property="og:description" content="Cross-platform multiplayer Pong written from scratch in C++, with deterministic physics and a prediction system that hides a full second of latency.">
+<meta property="og:url" content="https://lukarbonite.dev/projects/schrodingers-pong/">
+<meta property="og:image" content="https://lukarbonite.dev/media/pong_demo.webp">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07101F">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300..900;1,300..900&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Luke Hinojosa, home">
+      <span class="brand-mark">LH</span>
+      <span class="brand-name">Luke Hinojosa</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/#projects">Projects</a>
+      <a href="/#about">About</a>
+      <a class="hide-sm" href="/#contact">Contact</a>
+      <button class="btn" type="button" data-resume="view">Résumé</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<article class="project">
+  <div class="wrap project-grid">
+    <header class="project-head">
+      <a class="back" href="/#projects">All projects</a>
+      <h1 id="content" tabindex="-1">Schrödinger's Pong</h1>
+      <p class="kicker">Real-time multiplayer, no engine</p>
+    </header>
+    <aside class="rail" aria-label="Project facts">
+      <dl>
+          <div><dt>Role</dt><dd>Lead systems &amp; network programmer</dd></div>
+          <div><dt>Timeline</dt><dd>March to June 2026, Network Programming</dd></div>
+          <div><dt>Stack</dt><dd>C++20, Emscripten (WASM), libdatachannel, Raylib, Docker</dd></div>
+          <div><dt>Ships as</dt><dd>Browser build, Windows, Linux Flatpak, arm64</dd></div>
+      </dl>
+      <div class="links">
+          <a target="_blank" rel="noopener" href="https://lukarbonite.itch.io/schrodingers-pong">Play on itch.io</a>
+          <a target="_blank" rel="noopener" href="/media/schrodingers-pong-writeup.pdf">Read the write-up</a>
+          <a target="_blank" rel="noopener" href="https://github.com/lukehinojosa/PongOnline">Source on GitHub</a>
+      </div>
+    </aside>
+    <div class="project-main">
+<p class="summary">Pong is the simplest game there is, until two players are 500 ms apart. I wrote the networking from scratch in C++: a custom binary protocol, deterministic fixed-point physics shared by native and WebAssembly builds, and a prediction system where the ball splits into every possible future until the other player confirms which one happened.</p>
+
+<div class="screen">
+  <div class="screen-bar">
+    <span>LIVE DEMO · YOU ARE THE GUEST (RIGHT PADDLE)</span>
+    <span id="pong-status">IN SYNC</span>
+  </div>
+  <div class="stage stage-pong"><canvas id="pong-canvas" role="img" width="1280" height="720" aria-label="Pong demo showing the Schrödinger ball splitting into yellow ghost timelines while awaiting the host's collision message."></canvas></div>
+  <div class="screen-foot">
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Prediction mode">
+        <button type="button" id="pong-mode-schro" aria-pressed="true">Schrödinger prediction</button>
+        <button type="button" id="pong-mode-naive" aria-pressed="false">Wait for host</button>
+      </div>
+      <label class="ctl" for="pong-rtt">RTT <input id="pong-rtt" type="range" min="0" max="1000" step="50" value="500" aria-valuetext="500 milliseconds"><output id="pong-rtt-out" for="pong-rtt">500 ms</output></label>
+      <button type="button" class="sbtn" id="pong-pause">Pause</button>
+    </div>
+    <span class="hint" id="pong-log">AuthCollision log will appear here</span>
+  </div>
+</div>
+<p class="note">Watch the left paddle. When the ball reaches the remote host, it splits into miss, up, middle, and down timelines (yellow). The host's AuthCollision message arrives after half the RTT and collapses them. Switch to "Wait for host" to see the teleport this system removes.</p>
+
+<p class="story">I knew my Network Programming final would be Pong the moment the class started. Basic online Pong feels awful for whoever isn't the host: you swing and then wait to find out if you hit. Standard multiplayer techniques didn't fix that imbalance, so I decided that in a game this unserious, each player gets to be the authority on their own paddle. That opens a window where the ball could be doing several things at once, and the other player can't know which until the packets arrive. So instead of hiding that, I show all of it, and deterministic physics gives them time to react.</p>
+
+<h2 class="sub">What I built</h2>
+<div class="body-grid">
+  <ul class="built">
+    <li><b>Determinism by construction.</b><span>Floating point rounds differently across CPUs, compilers, and WebAssembly, and a one-frame difference snowballs into a desync. The simulation runs entirely in integers at 1/100 pixel, so native and browser clients compute identical trajectories.</span></li>
+    <li><b>Phase-locked tick pacing.</b><span>The guest estimates round-trip time continuously and nudges its simulation clock between 0.99× and 1.01× to track the host, snapping only during the countdown where a jump is invisible.</span></li>
+    <li><b>Distributed authority.</b><span>Each player is authoritative over their own paddle face, which eliminates ghost hits. The Schrödinger ball bridges the gap until the peer's verdict arrives.</span></li>
+    <li><b>Beating TCP head-of-line blocking.</b><span>WebSockets run over TCP, so one lost packet stalls everything behind it. Critical collision messages repeat for 30 consecutive frames instead of waiting on a retransmit.</span></li>
+    <li><b>Playable online, for real.</b><span>A C++ signaling server brokers lobbies over JSON and then relays raw bytes without inspecting them. It ships in a multi-stage Docker image with automatic Let's Encrypt TLS.</span></li>
+  </ul>
+  <dl class="metrics">
+    <div><dt>Round-trip latency stress-tested</dt><dd>1,000<small>ms</small></dd></div>
+    <div><dt>Largest game-state packet</dt><dd>48<small>B</small></dd></div>
+    <div><dt>Clock drift correction</dt><dd>±1<small>%</small></dd></div>
+    <div><dt>Collision redundancy</dt><dd>30<small>frames</small></dd></div>
+    <div><dt>Fixed-point resolution</dt><dd>1/100<small>px</small></dd></div>
+    <div><dt>Simulation rate</dt><dd>60<small>Hz</small></dd></div>
+  </dl>
+</div>
+
+<figure class="figure">
+  <span class="label">Wire format: GameState packet</span>
+  <div class="wire-scroll">
+    <div class="wire" role="img" aria-label="GameState packet layout: message id, tick, delta mask, then optional fields for ball position and velocity, both paddles, score, and Schrödinger state. Maximum 48 bytes.">
+      <div class="hdr"><b>0x20</b><span>msg_id · 1 B</span></div>
+      <div class="hdr"><b>tick</b><span>VLQ · 1 to 5 B</span></div>
+      <div class="hdr"><b>dmask</b><span>bitfield · 1 B</span></div>
+      <div class="opt"><b>Δball_x</b><span>zz-VLQ</span></div>
+      <div class="opt"><b>Δball_y</b><span>zz-VLQ</span></div>
+      <div class="opt"><b>vx · vy</b><span>zz-VLQ</span></div>
+      <div class="opt"><b>Δpaddle A · B</b><span>zz-VLQ</span></div>
+      <div class="opt"><b>score</b><span>a&lt;&lt;4 | b</span></div>
+      <div class="opt"><b>schrödinger</b><span>flag + 6 fields</span></div>
+      <div class="hdr"><b>≤ 48 B</b><span>total</span></div>
+    </div>
+  </div>
+  <div class="encode">
+    <code>Δx = <b>−3</b> → zig-zag <b>5</b> → VLQ <b>05</b> <span>(1 byte)</span></code>
+    <code>Δx = <b>+130</b> → zig-zag <b>260</b> → VLQ <b>84 02</b> <span>(2 bytes)</span></code>
+  </div>
+  <figcaption>Only fields flagged in the delta mask are sent. Zig-zag encoding maps small negative deltas to small unsigned numbers so variable-length quantities can pack them into a single byte instead of four.</figcaption>
+</figure>
+    </div>
+  </div>
+</article>
+
+<nav class="pager" aria-label="More projects">
+  <div class="wrap">
+    <a rel="prev" href="/projects/lake-fighter/"><span>Previous project</span><strong>Lake Fighter</strong></a>
+    <a rel="next" href="/projects/simple-autopickup/"><span>Next project</span><strong>Simple AutoPickup</strong></a>
+  </div>
+</nav>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Luke Hinojosa.</span>
+    <span>Map data © OpenStreetMap contributors, ODbL.</span>
+  </div>
+</footer>
+
+<dialog class="resume" id="resume-viewer" closedby="any" aria-labelledby="resume-title">
+  <div class="resume-bar">
+    <h1 id="resume-title">Résumé</h1>
+    <div class="resume-tools">
+      <div class="resume-zoom" role="group" aria-label="Zoom">
+        <button class="sbtn" type="button" data-zoom="out" aria-label="Zoom out" disabled>&minus;</button>
+        <output id="resume-zoom-level" aria-label="Zoom level">100%</output>
+        <button class="sbtn" type="button" data-zoom="in" aria-label="Zoom in" disabled>+</button>
+      </div>
+      <button class="sbtn" type="button" id="resume-save" disabled>Download</button>
+      <form method="dialog"><button class="sbtn">Close</button></form>
+    </div>
+  </div>
+  <div class="resume-scroll" id="resume-scroll" role="region" aria-label="Résumé pages" tabindex="0" autofocus>
+    <p class="resume-status" id="resume-status" role="status"></p>
+    <div class="resume-error" id="resume-error" hidden>
+      <p>The résumé couldn't be loaded right now. You can try again, or email <a href="mailto:lumahi@proton.me">lumahi@proton.me</a> and I'll send a copy.</p>
+      <button class="sbtn" type="button" id="resume-retry">Try again</button>
+    </div>
+    <div class="resume-pages" id="resume-pages"></div>
+  </div>
+</dialog>
+
+<script src="/script.js"></script>
+</body>
+</html>

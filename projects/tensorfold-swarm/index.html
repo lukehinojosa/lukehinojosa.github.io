@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TensorFold-Swarm | Luke Hinojosa</title>
+<meta name="description" content="An engine that runs AI models too big for one computer by splitting them across several, over TCP or RDMA, with a browser dashboard and a Windows installer.">
+<link rel="canonical" href="https://lukarbonite.dev/projects/tensorfold-swarm/">
+<meta property="og:title" content="TensorFold-Swarm | Luke Hinojosa">
+<meta property="og:description" content="An engine that runs AI models too big for one computer by splitting them across several, over TCP or RDMA, with a browser dashboard and a Windows installer.">
+<meta property="og:url" content="https://lukarbonite.dev/projects/tensorfold-swarm/">
+<meta property="og:image" content="https://lukarbonite.dev/media/tf_experts.webp">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07101F">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300..900;1,300..900&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Luke Hinojosa, home">
+      <span class="brand-mark">LH</span>
+      <span class="brand-name">Luke Hinojosa</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/#projects">Projects</a>
+      <a href="/#about">About</a>
+      <a class="hide-sm" href="/#contact">Contact</a>
+      <button class="btn" type="button" data-resume="view">Résumé</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<article class="project">
+  <div class="wrap project-grid">
+    <header class="project-head">
+      <a class="back" href="/#projects">All projects</a>
+      <h1 id="content" tabindex="-1">TensorFold-Swarm</h1>
+      <p class="kicker">Distributed AI inference engine</p>
+    </header>
+    <aside class="rail" aria-label="Project facts">
+      <dl>
+          <div><dt>Role</dt><dd>Solo, with an AI pair programmer</dd></div>
+          <div><dt>Timeline</dt><dd>October 2026 to present, AI for Games</dd></div>
+          <div><dt>Stack</dt><dd>Zig, C, CUDA, RDMA (libibverbs), io_uring, JavaScript, WebGL</dd></div>
+          <div><dt>Runs on</dt><dd>Windows and Linux PCs, NVIDIA DGX Spark</dd></div>
+          <div><dt>License</dt><dd>GPL-3.0</dd></div>
+      </dl>
+      <div class="links">
+          <a target="_blank" rel="noopener" href="https://aiforgames2026.github.io/DistributedMoEEngine/">Watch recorded runs</a>
+          <a target="_blank" rel="noopener" href="https://github.com/AIForGames2026/DistributedMoEEngine/blob/main/docs/WHITEPAPER.pdf">Read the whitepaper</a>
+          <a target="_blank" rel="noopener" href="https://github.com/AIForGames2026/DistributedMoEEngine/releases/latest">Download</a>
+          <a target="_blank" rel="noopener" href="https://github.com/AIForGames2026/DistributedMoEEngine">Source on GitHub</a>
+      </div>
+    </aside>
+    <div class="project-main">
+<p class="summary">Large AI models need more memory than most computers have. Many of them are built from thousands of small parts called experts, and each word only uses a few. TensorFold-Swarm gives every machine some of the experts, then sends each word to the machines that hold the ones it needs.</p>
+
+<div class="screen" data-tabs>
+  <div class="screen-bar">
+    <span>LIVE VIEW</span>
+    <div class="tabs" role="tablist" aria-label="TensorFold-Swarm views">
+      <button class="tab" type="button" role="tab" id="tab-tf-live" aria-selected="true" data-tab="tf-live">Five machines</button>
+      <button class="tab" type="button" role="tab" id="tab-tf-run" aria-selected="false" tabindex="-1" data-tab="tf-run">Recorded runs</button>
+      <button class="tab" type="button" role="tab" id="tab-tf-word" aria-selected="false" tabindex="-1" data-tab="tf-word">One word</button>
+      <button class="tab" type="button" role="tab" id="tab-tf-chat" aria-selected="false" tabindex="-1" data-tab="tf-chat">Dashboard</button>
+    </div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-tf-live" data-panel="tf-live">
+    <div class="stage"><video controls loading="lazy" width="1920" height="1080" src="/media/tf_live.mp4" poster="/media/tf_live.jpg" muted loop playsinline preload="metadata" aria-label="The dashboard's live view while a model writes a limerick. Dots light up across five columns, one per machine, as each word uses experts on all of them."></video></div>
+    <div class="screen-foot"><span><strong>One model, five machines.</strong> Each column is a computer and each dot is an expert it holds. Every word runs 320 of the model's 10,240 experts, wherever they happen to be.</span></div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-tf-run" data-panel="tf-run" hidden="until-found">
+    <div class="stage stage-play">
+      <img src="/media/tf_live.jpg" alt="" width="1920" height="1080" loading="lazy">
+      <div class="play-cover">
+        <button type="button" class="btn btn-solid" data-play="https://aiforgames2026.github.io/DistributedMoEEngine/" data-play-title="Recorded runs of TensorFold-Swarm">Replay a real run</button>
+        <span class="hint">Plays in your browser &middot; best on a large screen</span>
+      </div>
+    </div>
+    <div class="screen-foot"><span><strong>Recorded from the real engine.</strong> Pick a run, from one machine to three Sparks and a desktop, and watch every word get routed.</span><a class="hint" href="https://aiforgames2026.github.io/DistributedMoEEngine/" target="_blank" rel="noopener">Open full page</a></div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-tf-word" tabindex="0" data-panel="tf-word" hidden="until-found">
+    <div class="stage stage-fit"><img src="/media/tf_experts.webp" alt="Three grids of 48 layers, one per machine. The 384 experts one word used are lit: 123 on the first machine, 139 on the second and 122 on the third." width="1050" height="530" loading="lazy"></div>
+    <div class="screen-foot"><span><strong>One word, three machines.</strong> Qwen3-30B has 48 layers, and each one picks 8 of its 128 experts. The work lands on all three almost evenly.</span></div>
+  </div>
+  <div class="panel" role="tabpanel" aria-labelledby="tab-tf-chat" tabindex="0" data-panel="tf-chat" hidden="until-found">
+    <div class="stage"><img src="/media/tf_dashboard.webp" alt="The TFSwarm dashboard with a chat open, a sidebar for models, nodes and logs, and the speed of the reply shown under it." width="1600" height="900" loading="lazy"></div>
+    <div class="screen-foot"><span><strong>Run from a browser.</strong> Pick the machines, load a model and chat with it, or point any OpenAI-compatible client at the API.</span></div>
+  </div>
+</div>
+
+<p class="story">I wanted to know whether a group of people could run a model none of them could run alone. For my demo, my desktop and four lab PCs shared a 40 GB model. The lab GPUs hold 8 GB and mine holds 16, so no card in the group could hold it. I wrote the engine in Zig with CUDA kernels, measured it at every step, and published the results that went badly along with the ones that went well.</p>
+
+<h2 class="sub">What I built</h2>
+<div class="body-grid">
+  <ul class="built">
+    <li><b>A network layer close to the hardware's limit.</b><span>Between two DGX Sparks, a packet arrives in 4.4 µs over RDMA. The standard benchmark tool, which skips my checksum and copy, takes 3.4. The same engine also runs over plain TCP between Windows and Linux PCs.</span></li>
+    <li><b>Models bigger than the machine.</b><span>Experts that don't fit in memory stream from the SSD at 94% of the drive's measured speed. One 128 GB Spark runs a 170 GB model at 2.9 tokens a second this way, and keeping the most used experts in memory more than doubled the speed of another.</span></li>
+    <li><b>A guess two layers ahead.</b><span>The engine predicts 82% of the experts a word will need before it needs them. That made one streamed model 7 to 13% faster, and another up to 7% slower when the guesses competed for the drive, so it's a setting.</span></li>
+    <li><b>Answers checked against a reference.</b><span>Output is compared with Hugging Face transformers, the experts chosen as well as the text. In the November benchmarks, 58 of 58 runs matched the previous build bit for bit, whether on one machine or split.</span></li>
+    <li><b>Something other people can install.</b><span>A Windows installer, a dashboard, and nodes that download only their share of a model, from Hugging Face or from each other, checking every piece.</span></li>
+  </ul>
+  <dl class="metrics">
+    <div><dt>170 GB model, two Sparks</dt><dd>7.4<small>tokens/s</small></dd></div>
+    <div><dt>Same model, one Spark and its SSD</dt><dd>2.9<small>tokens/s</small></dd></div>
+    <div><dt>Packet latency over RDMA</dt><dd>4.4<small>µs</small></dd></div>
+    <div><dt>Bandwidth, one direction</dt><dd>98<small>Gb/s</small></dd></div>
+    <div><dt>Longest serving test, on one Spark</dt><dd>17.4<small>hours</small></dd></div>
+    <div><dt>Tokens in that test / errors</dt><dd>878,036 / 0</dd></div>
+  </dl>
+</div>
+
+<figure class="figure">
+  <span class="label">How one word gets through one layer</span>
+  <div class="pipe">
+    <div class="node"><b>Router</b><span>The first machine runs attention, then scores the experts and picks the top few</span></div>
+    <div class="arrow" aria-hidden="true"><svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 6h20M15 1l5 5-5 5"/></svg></div>
+    <div class="stack">
+      <div class="node"><b>RDMA</b><span>Between Sparks on a direct cable</span></div>
+      <div class="node"><b>TCP</b><span>Between ordinary PCs</span></div>
+    </div>
+    <div class="arrow" aria-hidden="true"><svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 6h20M15 1l5 5-5 5"/></svg></div>
+    <div class="stack">
+      <div class="node"><b>In memory</b><span>The expert runs right away</span></div>
+      <div class="node"><b>On the SSD</b><span>It loads first, then runs</span></div>
+    </div>
+    <div class="arrow" aria-hidden="true"><svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 6h20M15 1l5 5-5 5"/></svg></div>
+    <div class="node"><b>Sum</b><span>Results come back and are added in a fixed order, so every run gives the same output</span></div>
+  </div>
+  <figcaption>The main thing I learned: more machines buy room, not speed. Every layer waits for its slowest machine, so a small model that already fit on one Spark fell from 97 to 49 tokens a second when I split it four ways.</figcaption>
+</figure>
+    </div>
+  </div>
+</article>
+
+<nav class="pager" aria-label="More projects">
+  <div class="wrap">
+    <a rel="prev" href="/projects/tenth-scale/"><span>Previous project</span><strong>Tenth Scale</strong></a>
+    <a rel="next" href="/projects/defense-simulation/"><span>Next project</span><strong>Defense Simulation</strong></a>
+  </div>
+</nav>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Luke Hinojosa.</span>
+    <span>Map data © OpenStreetMap contributors, ODbL.</span>
+  </div>
+</footer>
+
+<dialog class="resume" id="resume-viewer" closedby="any" aria-labelledby="resume-title">
+  <div class="resume-bar">
+    <h1 id="resume-title">Résumé</h1>
+    <div class="resume-tools">
+      <div class="resume-zoom" role="group" aria-label="Zoom">
+        <button class="sbtn" type="button" data-zoom="out" aria-label="Zoom out" disabled>&minus;</button>
+        <output id="resume-zoom-level" aria-label="Zoom level">100%</output>
+        <button class="sbtn" type="button" data-zoom="in" aria-label="Zoom in" disabled>+</button>
+      </div>
+      <button class="sbtn" type="button" id="resume-save" disabled>Download</button>
+      <form method="dialog"><button class="sbtn">Close</button></form>
+    </div>
+  </div>
+  <div class="resume-scroll" id="resume-scroll" role="region" aria-label="Résumé pages" tabindex="0" autofocus>
+    <p class="resume-status" id="resume-status" role="status"></p>
+    <div class="resume-error" id="resume-error" hidden>
+      <p>The résumé couldn't be loaded right now. You can try again, or email <a href="mailto:lumahi@proton.me">lumahi@proton.me</a> and I'll send a copy.</p>
+      <button class="sbtn" type="button" id="resume-retry">Try again</button>
+    </div>
+    <div class="resume-pages" id="resume-pages"></div>
+  </div>
+</dialog>
+
+<script src="/script.js"></script>
+</body>
+</html>
