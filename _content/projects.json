@@ -20,7 +20,7 @@
       ["Team", "Two people, with Calvin Williams"],
       ["Timeline", "November to December 2026, Game Physics"],
       ["Stack", "C++20, Raylib, GLSL, Cyclone physics, Dear ImGui, Emscripten"],
-      ["Runs on", "Windows, Linux, and the browser (WebAssembly)"]
+      ["Runs on", "Windows, Linux, and the browser, with mouse and keyboard or touch"]
     ],
     "links": [
       ["Play full page", "https://lukarbonite.dev/TenthScale/"],
